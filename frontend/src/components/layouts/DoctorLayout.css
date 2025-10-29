@@ -1,0 +1,19 @@
+.doctor-layout {
+  min-height: 100vh;
+  background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+}
+
+.doctor-content {
+  margin-left: 250px; /* Adjust based on sidebar width */
+  padding: 80px 20px 20px; /* Top padding for fixed navbar */
+  min-height: calc(100vh - 80px);
+  transition: margin-left 0.3s ease;
+}
+
+/* Responsive adjustments */
+@media (max-width: 768px) {
+  .doctor-content {
+    margin-left: 0;
+    padding: 120px 10px 20px;
+  }
+}

@@ -1,0 +1,184 @@
+.admin-medical-records {
+  animation: fadeIn 0.5s ease-in;
+}
+
+.controls-section {
+  display: flex;
+  gap: 15px;
+  margin-bottom: 25px;
+}
+
+.search-box {
+  flex: 1;
+  max-width: 500px;
+  display: flex;
+  align-items: center;
+  background: white;
+  border: 2px solid #e0e0e0;
+  border-radius: 12px;
+  padding: 12px 20px;
+  gap: 12px;
+}
+
+.search-box:focus-within {
+  border-color: #05294b;
+  box-shadow: 0 0 0 3px rgba(5, 41, 75, 0.1);
+}
+
+.search-box svg {
+  color: #05294b;
+  font-size: 1.2rem;
+}
+
+.search-box input {
+  flex: 1;
+  border: none;
+  outline: none;
+  font-size: 1rem;
+}
+
+.filter-btn {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 24px;
+  background: white;
+  border: 2px solid #e0e0e0;
+  border-radius: 12px;
+  color: #05294b;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.filter-btn:hover {
+  background: #05294b;
+  color: white;
+  border-color: #05294b;
+}
+
+.table-container {
+  background: white;
+  border-radius: 12px;
+  box-shadow: 0 2px 10px rgba(5, 41, 75, 0.08);
+  overflow: hidden;
+}
+
+.records-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.records-table thead {
+  background: linear-gradient(135deg, #05294b 0%, #073a68 100%);
+}
+
+.records-table th {
+  color: white;
+  font-size: 0.9rem;
+  font-weight: 600;
+  text-align: left;
+  padding: 18px 20px;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.records-table tbody tr {
+  border-bottom: 1px solid #e0e0e0;
+  transition: all 0.3s ease;
+}
+
+.records-table tbody tr:hover {
+  background: #f8f9fa;
+}
+
+.records-table td {
+  padding: 18px 20px;
+  color: #05294b;
+  font-size: 0.95rem;
+}
+
+.record-id {
+  font-family: monospace;
+  font-weight: 700;
+  color: #00b4d8;
+}
+
+.status-badge {
+  display: inline-block;
+  padding: 6px 14px;
+  border-radius: 20px;
+  font-weight: 700;
+  font-size: 0.75rem;
+  text-transform: uppercase;
+}
+
+.status-badge.sent {
+  background: #fff3cd;
+  color: #856404;
+}
+
+.status-badge.verified {
+  background: #d4edda;
+  color: #155724;
+}
+
+.status-badge.archived {
+  background: #e0e0e0;
+  color: #666;
+}
+
+.action-buttons {
+  display: flex;
+  gap: 8px;
+}
+
+.action-btn {
+  width: 36px;
+  height: 36px;
+  border-radius: 8px;
+  border: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.action-btn.view {
+  background: #05294b;
+  color: white;
+}
+
+.action-btn.view:hover {
+  background: #073a68;
+  transform: scale(1.1);
+}
+
+.action-btn.delete {
+  background: #dc3545;
+  color: white;
+}
+
+.action-btn.delete:hover {
+  background: #c82333;
+  transform: scale(1.1);
+}
+
+@media (max-width: 768px) {
+  .controls-section {
+    flex-direction: column;
+  }
+
+  .search-box {
+    max-width: 100%;
+  }
+
+  .table-container {
+    overflow-x: auto;
+  }
+
+  .records-table {
+    min-width: 800px;
+  }
+}

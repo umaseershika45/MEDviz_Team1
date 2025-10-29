@@ -1,0 +1,265 @@
+/* Doctor Dashboard Color Theme */
+:root {
+  /* Primary Colors - YOUR THEME */
+  --doctor-primary: #2C5F9F;        /* Medium Blue - Primary actions, headers */
+  --doctor-secondary: #E0E9F8;      /* Light Blue - Backgrounds, cards */
+  --doctor-dark: #0B264C;           /* Dark Blue - Text, important elements */
+
+  /* Derived Colors */
+  --doctor-primary-light: #4A7AB8;  /* Lighter shade of primary */
+  --doctor-primary-dark: #1E4270;   /* Darker shade of primary */
+  --doctor-secondary-light: #F0F5FC; /* Lighter shade of secondary */
+  --doctor-secondary-dark: #C5D7F0; /* Darker shade of secondary */
+
+  /* Convenient Aliases */
+  --color-blue-dark: #0B264C;
+  --color-blue-medium: #2C5F9F;
+  --color-blue-light: #E0E9F8;
+
+  /* Text Colors */
+  --doctor-text-primary: #0B264C;   /* Main text */
+  --doctor-text-secondary: #2C5F9F; /* Secondary text */
+  --doctor-text-light: #5A7BA5;     /* Light text */
+  --doctor-text-white: #FFFFFF;     /* White text */
+
+  /* Background Colors */
+  --doctor-bg-main: #F8FAFD;        /* Main background */
+  --doctor-bg-card: #FFFFFF;        /* Card background */
+  --doctor-bg-hover: #E0E9F8;       /* Hover background */
+  --doctor-bg-active: #2C5F9F;      /* Active background */
+
+  /* Border Colors */
+  --doctor-border-light: #E0E9F8;   /* Light borders */
+  --doctor-border-medium: #C5D7F0;  /* Medium borders */
+  --doctor-border-dark: #2C5F9F;    /* Dark borders */
+
+  /* Status Colors (keep for functionality) */
+  --doctor-success: #28a745;
+  --doctor-warning: #ffc107;
+  --doctor-danger: #dc3545;
+  --doctor-info: #2C5F9F;           /* Use primary blue for info */
+
+  /* Button Colors */
+  --doctor-btn-primary-bg: #2C5F9F;
+  --doctor-btn-primary-hover: #1E4270;
+  --doctor-btn-primary-text: #FFFFFF;
+  --doctor-btn-secondary-bg: #E0E9F8;
+  --doctor-btn-secondary-hover: #C5D7F0;
+  --doctor-btn-secondary-text: #0B264C;
+
+  /* Shadows */
+  --doctor-shadow-sm: 0 2px 4px rgba(11, 38, 76, 0.1);
+  --doctor-shadow-md: 0 4px 8px rgba(11, 38, 76, 0.15);
+  --doctor-shadow-lg: 0 8px 16px rgba(11, 38, 76, 0.2);
+
+  /* Gradients */
+  --doctor-gradient-primary: linear-gradient(135deg, #2C5F9F 0%, #1E4270 100%);
+  --doctor-gradient-secondary: linear-gradient(135deg, #E0E9F8 0%, #C5D7F0 100%);
+  --doctor-gradient-dark: linear-gradient(135deg, #0B264C 0%, #1E4270 100%);
+}
+
+/* Global Doctor Dashboard Styles */
+.doctor-home,
+.doctor-patients,
+.doctor-appointments,
+.doctor-pending-tasks,
+.doctor-notifications,
+.doctor-profile,
+.doctor-settings {
+  background-color: var(--doctor-bg-main);
+  min-height: 100vh;
+  padding: 20px;
+  color: var(--doctor-text-primary);
+}
+
+/* Card Styles */
+.doctor-home .home-card,
+.doctor-home .metric-card,
+.card,
+.profile-card,
+.settings-card {
+  background: var(--doctor-bg-card);
+  border: 1px solid var(--doctor-border-light);
+  border-radius: 12px;
+  box-shadow: var(--doctor-shadow-sm);
+  transition: all 0.3s ease;
+}
+
+.doctor-home .home-card:hover,
+.doctor-home .metric-card:hover,
+.card:hover {
+  box-shadow: var(--doctor-shadow-md);
+  border-color: var(--doctor-border-medium);
+}
+
+/* Header Styles */
+.home-header h1,
+.tasks-header h1,
+.patients-header h1,
+.profile-header h1,
+.settings-header h1 {
+  color: var(--doctor-dark);
+  font-weight: 700;
+}
+
+/* Button Styles */
+.btn-primary,
+.action-btn.approve,
+.quick-action-btn,
+.save-settings-btn {
+  background: var(--doctor-btn-primary-bg) !important;
+  color: var(--doctor-btn-primary-text) !important;
+  border: none !important;
+  border-radius: 8px;
+  padding: 10px 20px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.btn-primary:hover,
+.action-btn.approve:hover,
+.quick-action-btn:hover,
+.save-settings-btn:hover {
+  background: var(--doctor-btn-primary-hover) !important;
+  transform: translateY(-2px);
+  box-shadow: var(--doctor-shadow-md);
+}
+
+.btn-secondary,
+.action-btn.view,
+.btn-cancel {
+  background: var(--doctor-btn-secondary-bg) !important;
+  color: var(--doctor-btn-secondary-text) !important;
+  border: 1px solid var(--doctor-border-medium) !important;
+  border-radius: 8px;
+  padding: 10px 20px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.btn-secondary:hover,
+.action-btn.view:hover,
+.btn-cancel:hover {
+  background: var(--doctor-btn-secondary-hover) !important;
+}
+
+/* Badge Styles */
+.status-badge,
+.priority-badge {
+  padding: 4px 12px;
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: 600;
+  text-transform: uppercase;
+}
+
+.status-badge.scheduled,
+.status-badge.confirmed,
+.priority-badge.low {
+  background: var(--doctor-secondary);
+  color: var(--doctor-dark);
+}
+
+.status-badge.pending,
+.priority-badge.medium {
+  background: #fff3cd;
+  color: #856404;
+}
+
+.status-badge.completed,
+.priority-badge.low {
+  background: #d4edda;
+  color: #155724;
+}
+
+.priority-badge.high,
+.priority-badge.urgent {
+  background: #f8d7da;
+  color: #721c24;
+}
+
+/* Metric Cards Gradient (Override) */
+.metric-card .metric-icon {
+  background: var(--doctor-gradient-primary) !important;
+}
+
+/* Navigation Active State */
+.nav-item.active,
+.nav-link.active {
+  background: var(--doctor-gradient-primary) !important;
+  color: var(--doctor-text-white) !important;
+}
+
+/* Table/List Hover */
+.appointment-card:hover,
+.patient-card:hover,
+.task-card:hover,
+.notification-item:hover {
+  background: var(--doctor-bg-hover);
+  border-color: var(--doctor-border-dark);
+}
+
+/* Input Focus */
+input:focus,
+select:focus,
+textarea:focus {
+  border-color: var(--doctor-primary) !important;
+  box-shadow: 0 0 0 3px rgba(44, 95, 159, 0.1) !important;
+  outline: none;
+}
+
+/* Loading Spinner */
+.loading-spinner {
+  border: 4px solid var(--doctor-secondary);
+  border-top: 4px solid var(--doctor-primary);
+}
+
+/* Empty State */
+.empty-state {
+  color: var(--doctor-text-light);
+}
+
+.empty-state .empty-icon {
+  color: var(--doctor-secondary-dark);
+}
+
+/* Links */
+a {
+  color: var(--doctor-primary);
+  text-decoration: none;
+}
+
+a:hover {
+  color: var(--doctor-primary-dark);
+  text-decoration: underline;
+}
+
+/* Notification Badge (Unread count) */
+.notification-badge {
+  background: var(--doctor-danger);
+  color: white;
+  border-radius: 50%;
+  padding: 2px 6px;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+/* Scrollbar Styling (Optional) */
+::-webkit-scrollbar {
+  width: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--doctor-secondary-light);
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--doctor-primary);
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--doctor-primary-dark);
+}

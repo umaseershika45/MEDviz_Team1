@@ -1,0 +1,255 @@
+/* Calendar Container */
+.calendar-container {
+  background: #ffffff;
+  border-radius: 12px;
+  padding: 15px;
+  box-shadow: 0 2px 8px rgba(44, 95, 159, 0.08);
+  border: 1px solid rgba(44, 95, 159, 0.08);
+  transition: all 0.3s ease;
+  margin: 15px 0;
+  max-width: 350px;
+}
+
+.calendar-container:hover {
+  box-shadow: 0 8px 24px rgba(44, 95, 159, 0.15);
+}
+
+/* Calendar Header */
+.calendar-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 15px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid #f0f4f8;
+}
+
+.calendar-title {
+  font-size: 16px;
+  font-weight: 600;
+  color: #2c5f9f;
+  margin: 0;
+}
+
+.calendar-navigation {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.calendar-nav-btn {
+  background: #f0f4f8;
+  border: none;
+  border-radius: 6px;
+  width: 28px;
+  height: 28px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  font-size: 16px;
+  color: #2c5f9f;
+  transition: all 0.2s ease;
+}
+
+.calendar-nav-btn:hover {
+  background: #2c5f9f;
+  color: white;
+  transform: scale(1.05);
+}
+
+.calendar-today-btn {
+  background: linear-gradient(135deg, #2c5f9f 0%, #4a7ab7 100%);
+  color: white;
+  border: none;
+  border-radius: 6px;
+  padding: 6px 12px;
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.calendar-today-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(44, 95, 159, 0.3);
+}
+
+/* Current Date Display */
+.calendar-current-date {
+  background: linear-gradient(135deg, #f0f4f8 0%, #e8eef5 100%);
+  border-radius: 12px;
+  padding: 15px;
+  margin-bottom: 20px;
+  text-align: center;
+  border: 2px solid #2c5f9f;
+}
+
+.current-date-label {
+  font-size: 12px;
+  font-weight: 500;
+  color: #6b7280;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  margin-bottom: 5px;
+}
+
+.current-date-value {
+  font-size: 18px;
+  font-weight: 600;
+  color: #2c5f9f;
+}
+
+/* Calendar Grid */
+.calendar-grid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 4px;
+  margin-top: 10px;
+}
+
+.calendar-weekday {
+  text-align: center;
+  font-size: 10px;
+  font-weight: 600;
+  color: #6b7280;
+  padding: 4px 0;
+  text-transform: uppercase;
+  letter-spacing: 0.3px;
+}
+
+.calendar-date {
+  aspect-ratio: 1;
+  background: #ffffff;
+  border: 1px solid #e5e7eb;
+  border-radius: 6px;
+  font-size: 12px;
+  font-weight: 500;
+  color: #374151;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 32px;
+}
+
+.calendar-date:hover:not(:disabled) {
+  background: #f0f4f8;
+  border-color: #2c5f9f;
+  transform: scale(1.05);
+}
+
+.calendar-date-empty {
+  background: transparent;
+  border: none;
+  cursor: default;
+}
+
+.calendar-date-empty:hover {
+  background: transparent;
+  transform: none;
+}
+
+/* Today's Date Highlight */
+.calendar-date-today {
+  background: linear-gradient(135deg, #2c5f9f 0%, #4a7ab7 100%);
+  color: white;
+  font-weight: 700;
+  border: 2px solid #2c5f9f;
+  box-shadow: 0 2px 8px rgba(44, 95, 159, 0.3);
+}
+
+.calendar-date-today:hover {
+  background: linear-gradient(135deg, #4a7ab7 0%, #2c5f9f 100%);
+  transform: scale(1.1);
+}
+
+/* Selected Date */
+.calendar-date-selected {
+  background: #e8eef5;
+  border: 2px solid #2c5f9f;
+  color: #2c5f9f;
+  font-weight: 600;
+}
+
+.calendar-date-selected:hover {
+  background: #dde6f0;
+}
+
+/* Date with Appointment */
+.calendar-date-appointment {
+  position: relative;
+}
+
+.appointment-indicator {
+  position: absolute;
+  bottom: 2px;
+  right: 50%;
+  transform: translateX(50%);
+  color: #ef4444;
+  font-size: 20px;
+  line-height: 1;
+}
+
+/* Selected Date Info */
+.calendar-selected-info {
+  margin-top: 20px;
+  padding: 15px;
+  background: #f9fafb;
+  border-radius: 12px;
+  text-align: center;
+  border: 1px dashed #2c5f9f;
+}
+
+.selected-date-label {
+  font-size: 12px;
+  font-weight: 500;
+  color: #6b7280;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  margin-bottom: 5px;
+}
+
+.selected-date-value {
+  font-size: 16px;
+  font-weight: 600;
+  color: #374151;
+}
+
+/* Pulse Animation for Today */
+@keyframes pulse {
+  0% {
+    box-shadow: 0 4px 12px rgba(44, 95, 159, 0.3);
+  }
+  50% {
+    box-shadow: 0 4px 20px rgba(44, 95, 159, 0.5);
+  }
+  100% {
+    box-shadow: 0 4px 12px rgba(44, 95, 159, 0.3);
+  }
+}
+
+/* Responsive Design */
+@media (max-width: 768px) {
+  .calendar-container {
+    padding: 15px;
+  }
+
+  .calendar-title {
+    font-size: 18px;
+  }
+
+  .calendar-date {
+    font-size: 12px;
+  }
+
+  .calendar-weekday {
+    font-size: 10px;
+  }
+
+  .calendar-grid {
+    gap: 4px;
+  }
+}
