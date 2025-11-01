@@ -16,7 +16,7 @@ const doctors = [
   { name: 'Dr. Amanda White', specialty: 'Radiologist', image: doctorImage, experience: '13+ Years', patients: '1700+' },
 ];
 
-const DoctorCard = ({ name, specialty, image, experience, patients, isActive, onBookAppointment }) => (
+const DoctorCard = ({ name, specialty, image, isActive, onBookAppointment }) => (
   <div className={`doctor-carousel-card ${isActive ? 'active' : ''}`}>
     <div className="doctor-card-inner">
       <div className="doctor-avatar">
@@ -27,19 +27,6 @@ const DoctorCard = ({ name, specialty, image, experience, patients, isActive, on
       <div className="doctor-info">
         <div className="doctor-badge">{specialty}</div>
         <h3 className="doctor-name">{name}</h3>
-        <div className="doctor-stats">
-          <div className="stat">
-            <span className="stat-icon">⏱️</span>
-            <span className="stat-label">Experience</span>
-            <span className="stat-value">{experience}</span>
-          </div>
-          <div className="stat">
-            <span className="stat-icon">👥</span>
-            <span className="stat-label">Patients</span>
-            <span className="stat-value">{patients}</span>
-          </div>
-        </div>
-        <button className="book-btn" onClick={onBookAppointment}>Book Appointment</button>
       </div>
     </div>
   </div>
@@ -109,8 +96,6 @@ const DoctorsSection = () => {
                 name={doc.name}
                 specialty={doc.specialty}
                 image={doc.image}
-                experience={doc.experience}
-                patients={doc.patients}
                 isActive={doc.isActive}
                 onBookAppointment={handleBookAppointment}
               />

@@ -7,28 +7,82 @@ const router = express.Router();
 // Get available doctors
 router.get('/available', async (req, res) => {
   try {
-    const doctors = await Doctor.find({}, '-password'); // Exclude password field
+    // Only fetch approved doctors
+    const doctors = await Doctor.find({ status: 'approved' }, '-password');
+
+    // Helper function to determine availability type
+    const determineAvailability = (doctor) => {
+      // Check if doctor has availability_schedule
+      if (doctor.availability_schedule && doctor.availability_schedule.length > 0) {
+        // Check if doctor has any available slots in the schedule
+        const hasAvailableSlots = doctor.availability_schedule.some(slot => slot.is_available);
+        if (hasAvailableSlots) {
+          // For now, we'll mark doctors with availability_schedule as "online"
+          return 'online';
+        }
+      }
+      // Default to offline if no availability schedule or no available slots
+      return 'offline';
+    };
+
+    // Helper function to extract location from address or clinic_address
+    const extractLocation = (doctor) => {
+      // Try to extract city from clinic_address or address
+      const address = doctor.clinic_address || doctor.address || '';
+      // Common city names
+      const cities = ['new york', 'los angeles', 'chicago', 'houston', 'miami', 'boston'];
+      const lowerAddress = address.toLowerCase();
+
+      for (const city of cities) {
+        if (lowerAddress.includes(city)) {
+          return city.charAt(0).toUpperCase() + city.slice(1);
+        }
+      }
+
+      // If no known city found, try to extract the last part of address
+      const parts = address.split(',').map(p => p.trim());
+      if (parts.length > 0) {
+        return parts[parts.length - 1] || 'Unknown';
+      }
+
+      return 'Unknown';
+    };
 
     // Map doctors to expected format with all details
-    const availableDoctors = doctors.map(doctor => ({
-      id: doctor._id.toString(),
-      name: `Dr. ${doctor.full_name} ${doctor.last_name}`,
-      age: doctor.dob ? new Date().getFullYear() - new Date(doctor.dob).getFullYear() : 'N/A',
-      email: doctor.email,
-      phone: doctor.phone,
-      specialization: doctor.specialization || 'General Medicine',
-      experience: doctor.experience || 'N/A',
-      available_day: doctor.available_day || 'Monday-Friday',
-      start_time: doctor.start_time || '9:00 AM',
-      end_time: doctor.end_time || '5:00 PM',
-      clinic_name: doctor.clinic_name || 'N/A',
-      clinic_address: doctor.clinic_address || 'N/A',
-      gender: doctor.gender,
-      address: doctor.address,
-      date: doctor.available_day ? `Available on ${doctor.available_day}` : 'Availability not specified',
-      available: true, // Assuming all registered doctors are available for now
-      cert_docs: doctor.cert_docs ? `/uploads/${doctor.cert_docs}` : null
-    }));
+    const availableDoctors = doctors.map(doctor => {
+      const availability = determineAvailability(doctor);
+      const location = extractLocation(doctor);
+
+      return {
+        id: doctor._id.toString(),
+        _id: doctor._id.toString(),
+        name: `Dr. ${doctor.full_name} ${doctor.last_name}`,
+        full_name: doctor.full_name,
+        last_name: doctor.last_name,
+        age: doctor.dob ? new Date().getFullYear() - new Date(doctor.dob).getFullYear() : 'N/A',
+        email: doctor.email,
+        phone: doctor.phone,
+        specialization: doctor.specialization || 'General Medicine',
+        experience: doctor.experience ? `${doctor.experience} years` : 'N/A',
+        available_day: doctor.available_day || 'Monday-Friday',
+        start_time: doctor.start_time || '9:00 AM',
+        end_time: doctor.end_time || '5:00 PM',
+        clinic_name: doctor.clinic_name || 'N/A',
+        clinic_address: doctor.clinic_address || 'N/A',
+        gender: doctor.gender,
+        address: doctor.address,
+        location: location,
+        date: doctor.available_day ? `Available on ${doctor.available_day}` : 'Availability not specified',
+        available: true,
+        availability: availability,
+        availability_schedule: doctor.availability_schedule || [],
+        image: doctor.profile_picture ? `/uploads/${doctor.profile_picture}` : null,
+        qualification: doctor.specialization ? `MBBS, ${doctor.specialization}` : 'MBBS',
+        rating: 4.5,
+        reviews: doctor.total_consultations || 0,
+        cert_docs: doctor.cert_docs ? `/uploads/${doctor.cert_docs}` : null
+      };
+    });
 
     res.json(availableDoctors);
   } catch (error) {
@@ -52,6 +106,41 @@ router.get('/:id/slots', async (req, res) => {
       });
     }
 
+    // Get the day of the week from the date
+    const dayOfWeek = new Date(date).toLocaleDateString('en-US', { weekday: 'long' });
+
+    // Get doctor's availability for this day
+    let doctorSlots = [];
+    if (doctor.availability_schedule && Array.isArray(doctor.availability_schedule)) {
+      // Filter slots for the specific day where is_available is true
+      const dayAvailability = doctor.availability_schedule.filter(
+        slot => slot.day === dayOfWeek && slot.is_available === true
+      );
+
+      // Convert time slot format (e.g., "9AM" to "9:00 AM")
+      doctorSlots = dayAvailability.map(slot => {
+        const time = slot.time_slot;
+        // Convert "9AM" to "9:00 AM", "12PM" to "12:00 PM", etc.
+        if (time.includes('AM') || time.includes('PM')) {
+          const hour = time.replace(/[AP]M/, '');
+          const period = time.includes('AM') ? 'AM' : 'PM';
+          return `${hour}:00 ${period}`;
+        }
+        return time;
+      });
+    }
+
+    // If no availability schedule or no slots for this day, return empty array
+    if (doctorSlots.length === 0) {
+      return res.json({
+        success: true,
+        slots: [],
+        date,
+        consultationType,
+        message: 'Doctor has no availability for this day'
+      });
+    }
+
     // Get all appointments for the doctor on the specified date
     const existingAppointments = await Appointment.find({
       doctor_id: id,
@@ -62,20 +151,14 @@ router.get('/:id/slots', async (req, res) => {
     // Extract booked times
     const bookedTimes = existingAppointments.map(apt => apt.appointment_time);
 
-    // Generate default time slots (9 AM to 5 PM)
-    const allSlots = [
-      '9:00 AM', '9:30 AM', '10:00 AM', '10:30 AM', '11:00 AM', '11:30 AM',
-      '12:00 PM', '12:30 PM', '1:00 PM', '1:30 PM', '2:00 PM', '2:30 PM',
-      '3:00 PM', '3:30 PM', '4:00 PM', '4:30 PM', '5:00 PM'
-    ];
-
     // Filter out booked slots
-    const availableSlots = allSlots.filter(slot => !bookedTimes.includes(slot));
+    const availableSlots = doctorSlots.filter(slot => !bookedTimes.includes(slot));
 
     res.json({
       success: true,
       slots: availableSlots,
       date,
+      day: dayOfWeek,
       consultationType
     });
   } catch (error) {

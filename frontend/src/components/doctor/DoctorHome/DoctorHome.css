@@ -283,7 +283,7 @@
 }
 
 .approve-btn {
-  background: #2C5F9F;
+  background: #28a745;
   color: white;
   display: flex;
   align-items: center;
@@ -292,9 +292,9 @@
 }
 
 .approve-btn:hover {
-  background: #1E4270;
+  background: #218838;
   transform: translateY(-2px);
-  box-shadow: 0 4px 12px rgba(44, 95, 159, 0.3);
+  box-shadow: 0 4px 12px rgba(40, 167, 69, 0.3);
 }
 
 .reject-btn {

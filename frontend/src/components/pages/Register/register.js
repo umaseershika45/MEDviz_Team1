@@ -1,6 +1,7 @@
 import React, { useState } from "react";
 import { useNavigate, Link } from "react-router-dom";
 import API from "../../../api/axiosConfig";
+import AvailabilityGrid from "../../shared/AvailabilityGrid/AvailabilityGrid";
 import "./register.css";
 
 function Register() {
@@ -17,6 +18,25 @@ function Register() {
   });
   const [file, setFile] = useState(null);
   const [message, setMessage] = useState("");
+  const [validationErrors, setValidationErrors] = useState({
+    full_name: "", last_name: "", email: "", phone: "", emergency_contact: ""
+  });
+
+  // Initialize availability schedule for doctors
+  const initializeAvailability = () => {
+    const days = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
+    const timeSlots = ['8AM', '9AM', '10AM', '11AM', '12PM', '1PM', '2PM', '3PM', '4PM', '5PM', '6PM', '7PM', '8PM', '9PM', '10PM', '11PM'];
+    const availability = {};
+    days.forEach(day => {
+      availability[day] = {};
+      timeSlots.forEach(time => {
+        availability[day][time] = false;
+      });
+    });
+    return availability;
+  };
+
+  const [availability, setAvailability] = useState(initializeAvailability());
 
   // Track completion of each step
   const isStep1Complete = form.full_name && form.last_name && form.email && form.phone && form.dob && form.gender && form.address;
@@ -40,8 +60,74 @@ function Register() {
     if (currentStep > 1) setCurrentStep(currentStep - 1);
   };
 
-  const handleChange = e => setForm({ ...form, [e.target.name]: e.target.value });
+  // Validation functions
+  const validateName = (name, value) => {
+    const nameRegex = /^[A-Za-z\s]+$/;
+    if (!value) return "";
+    if (!nameRegex.test(value)) {
+      return "Only letters and spaces are allowed";
+    }
+    return "";
+  };
+
+  const validateEmail = (value) => {
+    if (!value) return "";
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    if (!emailRegex.test(value)) {
+      return "Enter a valid email address (example@domain.com)";
+    }
+    return "";
+  };
+
+  const validatePhone = (value) => {
+    if (!value) return "";
+    const phoneRegex = /^\d{10}$/;
+    if (!phoneRegex.test(value)) {
+      return "Enter a valid 10-digit phone number";
+    }
+    return "";
+  };
+
+  const handleChange = e => {
+    const { name, value } = e.target;
+
+    // For phone and emergency contact - allow only digits and limit to 10
+    if (name === "phone" || name === "emergency_contact") {
+      const digitsOnly = value.replace(/\D/g, '').slice(0, 10);
+      setForm({ ...form, [name]: digitsOnly });
+      setValidationErrors({ ...validationErrors, [name]: validatePhone(digitsOnly) });
+      return;
+    }
+
+    // For name fields - validate letters and spaces only
+    if (name === "full_name" || name === "last_name") {
+      setForm({ ...form, [name]: value });
+      setValidationErrors({ ...validationErrors, [name]: validateName(name, value) });
+      return;
+    }
+
+    // For email - validate email format
+    if (name === "email") {
+      setForm({ ...form, [name]: value });
+      setValidationErrors({ ...validationErrors, [name]: validateEmail(value) });
+      return;
+    }
+
+    // For all other fields - no validation
+    setForm({ ...form, [name]: value });
+  };
+
   const handleFileChange = e => setFile(e.target.files[0]);
+
+  const toggleAvailability = (day, time) => {
+    setAvailability(prev => ({
+      ...prev,
+      [day]: {
+        ...prev[day],
+        [time]: !prev[day][time]
+      }
+    }));
+  };
 
   const handleSubmit = async e => {
     e.preventDefault();
@@ -53,6 +139,21 @@ function Register() {
       const formData = new FormData();
       Object.keys(form).forEach(key => formData.append(key, form[key]));
       if (file) formData.append(role === "patient" ? "medical_reports" : "cert_docs", file);
+
+      // Add availability schedule for doctors
+      if (role === "doctor") {
+        const availabilityArray = [];
+        Object.keys(availability).forEach(day => {
+          Object.keys(availability[day]).forEach(timeSlot => {
+            availabilityArray.push({
+              day,
+              time_slot: timeSlot,
+              is_available: availability[day][timeSlot]
+            });
+          });
+        });
+        formData.append('availability_schedule', JSON.stringify(availabilityArray));
+      }
 
       const url = `/auth/${role === "patient" ? "patients" : "doctors"}/register`;
       const res = await API.post(url, formData, {
@@ -135,10 +236,12 @@ function Register() {
                 <div className="input-group">
                   <label>First Name</label>
                   <input name="full_name" value={form.full_name} placeholder="Enter first name" onChange={handleChange} required />
+                  {validationErrors.full_name && <span className="validation-error">{validationErrors.full_name}</span>}
                 </div>
                 <div className="input-group">
                   <label>Last Name</label>
                   <input name="last_name" value={form.last_name} placeholder="Enter last name" onChange={handleChange} required />
+                  {validationErrors.last_name && <span className="validation-error">{validationErrors.last_name}</span>}
                 </div>
               </div>
 
@@ -146,10 +249,12 @@ function Register() {
                 <div className="input-group">
                   <label>Email Address</label>
                   <input type="email" name="email" value={form.email} placeholder="Enter email" onChange={handleChange} required />
+                  {validationErrors.email && <span className="validation-error">{validationErrors.email}</span>}
                 </div>
                 <div className="input-group">
                   <label>Phone Number</label>
-                  <input name="phone" value={form.phone} placeholder="Enter phone number" onChange={handleChange} required />
+                  <input name="phone" value={form.phone} placeholder="Enter 10-digit phone number" onChange={handleChange} required maxLength="10" />
+                  {validationErrors.phone && <span className="validation-error">{validationErrors.phone}</span>}
                 </div>
               </div>
 
@@ -198,7 +303,8 @@ function Register() {
               <div className="form-row">
                 <div className="input-group">
                   <label>Emergency Contact</label>
-                  <input name="emergency_contact" value={form.emergency_contact} placeholder="Emergency contact number" onChange={handleChange} required />
+                  <input name="emergency_contact" value={form.emergency_contact} placeholder="Enter 10-digit emergency contact" onChange={handleChange} required maxLength="10" />
+                  {validationErrors.emergency_contact && <span className="validation-error">{validationErrors.emergency_contact}</span>}
                 </div>
                 <div className="input-group">
                   <label>Blood Group</label>
@@ -267,20 +373,10 @@ function Register() {
                 </div>
               </div>
 
-              <div className="form-row">
-                <div className="input-group">
-                  <label>Available Day</label>
-                  <input name="available_day" value={form.available_day} placeholder="e.g., Monday-Friday" onChange={handleChange} />
-                </div>
-                <div className="input-group">
-                  <label>Time Availability</label>
-                  <div className="time-row">
-                    <input type="time" name="start_time" value={form.start_time} onChange={handleChange} />
-                    <span>to</span>
-                    <input type="time" name="end_time" value={form.end_time} onChange={handleChange} />
-                  </div>
-                </div>
-              </div>
+              <AvailabilityGrid
+                availability={availability}
+                onToggle={toggleAvailability}
+              />
 
               <div className="input-group">
                 <label>Upload License/Certificate</label>

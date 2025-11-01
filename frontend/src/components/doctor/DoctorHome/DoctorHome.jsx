@@ -207,7 +207,7 @@ const DoctorHome = () => {
         </div>
 
         <div className="metric-card">
-          <div className="metric-icon" style={{ background: 'linear-gradient(135deg, #43e97b 0%, #38f9d7 100%)' }}>
+          <div className="metric-icon" style={{ background: '#28a745' }}>
             <FaClipboardCheck />
           </div>
           <div className="metric-content">

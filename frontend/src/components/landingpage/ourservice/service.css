@@ -18,7 +18,7 @@
   display: block;
   width: 80px;
   height: 5px;
-  background: linear-gradient(90deg, #2C5F9F, #0B264C);
+  background: #2C5F9F;
   margin: 24px auto 60px;
   border-radius: 3px;
 }
@@ -34,7 +34,7 @@
 }
 
 .service-card {
-  background: linear-gradient(135deg, #f8fafc 0%, #ffffff 100%);
+  background: #ffffff;
   padding: 40px 32px;
   border-radius: 20px;
   border: 2px solid #e5e7eb;
@@ -52,7 +52,7 @@
   left: 0;
   right: 0;
   height: 4px;
-  background: linear-gradient(90deg, #2C5F9F, #0B264C);
+  background: #2C5F9F;
   transform: scaleX(0);
   transition: transform 0.4s ease;
 }
@@ -82,7 +82,7 @@
 }
 
 .service-card:hover .service-icon {
-  background: linear-gradient(135deg, #2C5F9F 0%, #0B264C 100%);
+  background: #2C5F9F;
   color: #ffffff;
   transform: rotate(5deg) scale(1.1);
 }

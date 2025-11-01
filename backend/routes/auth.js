@@ -71,7 +71,7 @@ router.post('/patients/register', upload.single('medical_reports'), async (req, 
 // Doctor Registration
 router.post('/doctors/register', upload.single('cert_docs'), async (req, res) => {
   try {
-    const { full_name, last_name, email, phone, password, dob, gender, address, specialization, experience, available_day, start_time, end_time, clinic_name, clinic_address, agreed_terms } = req.body;
+    const { full_name, last_name, email, phone, password, dob, gender, address, specialization, experience, available_day, start_time, end_time, clinic_name, clinic_address, agreed_terms, availability_schedule } = req.body;
 
     // Validate required fields
     if (!full_name || !last_name || !email || !phone || !password || !dob || !gender || !address) {
@@ -86,6 +86,16 @@ router.post('/doctors/register', upload.single('cert_docs'), async (req, res) =>
 
     // Hash password
     const hashedPassword = await bcrypt.hash(password, 10);
+
+    // Parse availability schedule if provided
+    let parsedAvailability = [];
+    if (availability_schedule) {
+      try {
+        parsedAvailability = JSON.parse(availability_schedule);
+      } catch (error) {
+        console.error('Error parsing availability_schedule:', error);
+      }
+    }
 
     // Create doctor
     const doctor = new Doctor({
@@ -105,6 +115,7 @@ router.post('/doctors/register', upload.single('cert_docs'), async (req, res) =>
       clinic_name,
       clinic_address,
       cert_docs: req.file ? req.file.path : null,
+      availability_schedule: parsedAvailability,
       agreed_terms: agreed_terms === 'true' || agreed_terms === true,
     });
 

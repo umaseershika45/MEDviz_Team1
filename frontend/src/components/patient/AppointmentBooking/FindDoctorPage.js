@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import Header from '../PatientHeader/Header';
+import BackButton from '../../common/BackButton/BackButton';
 import DoctorProfileModal from './DoctorProfileModal';
 import API from '../../../api/axiosConfig';
 import './FindDoctorPage.css';
@@ -18,6 +19,7 @@ const FindDoctorPage = () => {
   const [filters, setFilters] = useState({
     department: 'all',
     availability: 'all',
+    consultationType: 'all', // New filter for consultation type
     location: 'all',
     gender: 'all'
   });
@@ -67,17 +69,21 @@ const FindDoctorPage = () => {
 
     // Search filter
     if (searchQuery) {
+      const query = searchQuery.toLowerCase();
       filtered = filtered.filter(doctor =>
-        (doctor.name?.toLowerCase() || '').includes(searchQuery.toLowerCase()) ||
-        (doctor.specialization?.toLowerCase() || '').includes(searchQuery.toLowerCase())
+        (doctor.name?.toLowerCase() || '').includes(query) ||
+        (doctor.full_name?.toLowerCase() || '').includes(query) ||
+        (doctor.last_name?.toLowerCase() || '').includes(query) ||
+        (doctor.specialization?.toLowerCase() || '').includes(query)
       );
     }
 
     // Department filter
     if (filters.department !== 'all') {
-      filtered = filtered.filter(doctor =>
-        (doctor.specialization?.toLowerCase() || '') === filters.department.toLowerCase()
-      );
+      filtered = filtered.filter(doctor => {
+        const spec = (doctor.specialization || '').toLowerCase();
+        return spec === filters.department.toLowerCase() || spec.includes(filters.department.toLowerCase());
+      });
     }
 
     // Availability filter
@@ -87,18 +93,34 @@ const FindDoctorPage = () => {
       );
     }
 
+    // Consultation Type filter
+    if (filters.consultationType !== 'all') {
+      filtered = filtered.filter(doctor => {
+        const availability = (doctor.availability || 'offline').toLowerCase();
+        if (filters.consultationType === 'online') {
+          return availability === 'online';
+        } else if (filters.consultationType === 'offline') {
+          // Show all doctors for offline consultation (all can do in-person)
+          return true;
+        }
+        return true;
+      });
+    }
+
     // Location filter
     if (filters.location !== 'all') {
-      filtered = filtered.filter(doctor =>
-        (doctor.location?.toLowerCase() || '') === filters.location.toLowerCase()
-      );
+      filtered = filtered.filter(doctor => {
+        const location = (doctor.location || '').toLowerCase();
+        return location === filters.location.toLowerCase() || location.includes(filters.location.toLowerCase());
+      });
     }
 
     // Gender filter
     if (filters.gender !== 'all') {
-      filtered = filtered.filter(doctor =>
-        (doctor.gender?.toLowerCase() || '') === filters.gender.toLowerCase()
-      );
+      filtered = filtered.filter(doctor => {
+        const gender = (doctor.gender || '').toLowerCase();
+        return gender === filters.gender.toLowerCase();
+      });
     }
 
     setFilteredDoctors(filtered);
@@ -140,6 +162,7 @@ const FindDoctorPage = () => {
     <div className="find-doctor-page">
       <Header />
       <div className="find-doctor-container">
+        <BackButton />
         <div className="page-header-section">
           <h1>Find the Right Doctor</h1>
           <p>Search for doctors by name, specialization, or filter by your preferences</p>
@@ -148,7 +171,7 @@ const FindDoctorPage = () => {
         {/* Search Bar */}
         <div className="search-section">
           <div className="search-bar-wrapper">
-            <span className="search-icon">🔍</span>
+            <span className="search-icon"></span>
             <input
               type="text"
               className="search-input-main"
@@ -186,6 +209,18 @@ const FindDoctorPage = () => {
               <option value="all">All</option>
               <option value="online">Online</option>
               <option value="offline">Offline</option>
+            </select>
+          </div>
+
+          <div className="filter-group">
+            <label>Consultation Type</label>
+            <select
+              value={filters.consultationType}
+              onChange={(e) => handleFilterChange('consultationType', e.target.value)}
+            >
+              <option value="all">All Types</option>
+              <option value="online">Online Consultation</option>
+              <option value="offline">In-Person / Clinic Visit</option>
             </select>
           </div>
 
@@ -266,11 +301,11 @@ const FindDoctorPage = () => {
 
                   <div className="doctor-stats">
                     <div className="stat-item">
-                      <span className="stat-icon">⏱</span>
+                      <span className="stat-label">Experience:</span>
                       <span>{doctor.experience || 'N/A'}</span>
                     </div>
                     <div className="stat-item">
-                      <span className="stat-icon">📍</span>
+                      <span className="stat-label">Location:</span>
                       <span>{doctor.location || 'N/A'}</span>
                     </div>
                   </div>

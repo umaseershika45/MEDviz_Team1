@@ -2,7 +2,7 @@
 
 .contact-section {
   padding: 100px 48px;
-  background: linear-gradient(135deg, #E0E9F8 0%, #f8fafc 100%);
+  background: #E0E9F8;
   text-align: center;
 }
 
@@ -19,7 +19,7 @@
   display: block;
   width: 80px;
   height: 5px;
-  background: linear-gradient(90deg, #2C5F9F, #0B264C);
+  background: #2C5F9F;
   margin: 24px auto 60px;
   border-radius: 3px;
 }
@@ -37,7 +37,7 @@
 }
 
 .contact-left {
-  background: linear-gradient(135deg, #0B264C 0%, #2C5F9F 100%);
+  background: #2C5F9F;
   color: #fff;
   padding: 60px 48px;
   text-align: left;
@@ -78,6 +78,12 @@
   gap: 20px;
 }
 
+.form-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
 .contact-form input,
 .contact-form textarea {
   padding: 16px 20px;
@@ -102,7 +108,7 @@
 }
 
 .contact-form button {
-  background: linear-gradient(135deg, #2C5F9F 0%, #0B264C 100%);
+  background: #2C5F9F;
   color: #fff;
   padding: 16px 32px;
   border: none;
@@ -140,5 +146,26 @@
   .contact-left h3,
   .contact-right h3 {
     font-size: 1.5rem;
+  }
+}
+
+/* Validation Error Message */
+.validation-error {
+  color: #dc2626;
+  font-size: 0.8rem;
+  font-weight: 500;
+  margin-top: 2px;
+  display: block;
+  animation: slideDown 0.3s ease;
+}
+
+@keyframes slideDown {
+  from {
+    opacity: 0;
+    transform: translateY(-5px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
   }
 }

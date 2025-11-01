@@ -240,7 +240,7 @@
 }
 
 .accept-btn {
-  background: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%);
+  background: #28a745;
   color: white;
 }
 
@@ -598,4 +598,49 @@
     width: 95%;
     max-height: 95vh;
   }
+}
+
+/* Reason for Appointment Section */
+.reason-section {
+  background: #F0F7FF;
+  border-left: 4px solid #2C5F9F;
+  border-radius: 8px;
+  padding: 16px;
+  margin: 16px 0;
+  transition: all 0.3s ease;
+}
+
+.reason-section:hover {
+  background: #E0F2FE;
+  box-shadow: 0 2px 8px rgba(44, 95, 159, 0.1);
+}
+
+.reason-header {
+  color: #0B264C;
+  font-size: 0.9rem;
+  margin-bottom: 8px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.reason-header strong {
+  font-weight: 700;
+  letter-spacing: 0.3px;
+}
+
+.reason-text {
+  color: #334155;
+  font-size: 0.95rem;
+  line-height: 1.6;
+  margin: 0;
+  padding-left: 4px;
+  font-weight: 500;
+}
+
+/* Empty state for missing reason */
+.reason-text:empty::before {
+  content: "No reason provided";
+  color: #94a3b8;
+  font-style: italic;
 }

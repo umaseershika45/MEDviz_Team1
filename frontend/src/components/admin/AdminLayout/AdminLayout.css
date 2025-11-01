@@ -107,7 +107,7 @@
   left: 0;
   width: 260px;
   height: calc(100vh - 70px);
-  background: white;
+  background: #ffffff;
   box-shadow: 2px 0 10px rgba(0, 0, 0, 0.1);
   z-index: 999;
   display: flex;
@@ -131,25 +131,35 @@
   margin-bottom: 5px;
 }
 
+/* Default/Inactive Navigation Link - Dark Gray on White */
 .nav-link {
   display: flex;
   align-items: center;
   gap: 15px;
   padding: 15px 20px;
-  color: #666;
-  text-decoration: none;
+  color: #333333 !important;
+  text-decoration: none !important;
   transition: all 0.3s ease;
   position: relative;
+  background: transparent;
 }
 
+/* Ensure icons and labels inherit color */
+.nav-link .nav-icon,
+.nav-link .nav-label {
+  color: inherit;
+}
+
+/* Hover State - Light Blue Background with Dark Blue Text */
 .nav-link:hover {
-  background: #e6f2ff;
-  color: #05294b;
+  background: #e6f2ff !important;
+  color: #05294b !important;
 }
 
+/* Active State - Blue Gradient Background with White Text */
 .nav-link.active {
-  background: linear-gradient(90deg, #05294b 0%, #073a68 100%);
-  color: white;
+  background: linear-gradient(90deg, #05294b 0%, #073a68 100%) !important;
+  color: #ffffff !important;
   border-left: 4px solid #00b4d8;
 }
 
@@ -163,12 +173,25 @@
   background: #00b4d8;
 }
 
+/* Ensure active link icons and labels are white */
+.nav-link.active .nav-icon,
+.nav-link.active .nav-label {
+  color: #ffffff !important;
+}
+
+/* Ensure hover state icons and labels are dark blue */
+.nav-link:hover .nav-icon,
+.nav-link:hover .nav-label {
+  color: #05294b !important;
+}
+
 .nav-icon {
   font-size: 1.3rem;
   width: 24px;
   display: flex;
   align-items: center;
   justify-content: center;
+  flex-shrink: 0;
 }
 
 .nav-label {

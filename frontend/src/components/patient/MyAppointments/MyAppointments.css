@@ -146,6 +146,7 @@
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
   overflow: hidden;
   transition: all 0.3s ease;
+  text-align: left;
 }
 
 .appointment-card:hover {
@@ -159,12 +160,14 @@
   align-items: center;
   padding: 1.5rem;
   border-bottom: 1px solid #e2e8f0;
+  text-align: left;
 }
 
 .doctor-info {
   display: flex;
   align-items: center;
   gap: 1rem;
+  text-align: left;
 }
 
 .doctor-avatar {
@@ -180,22 +183,29 @@
   font-size: 1.2rem;
 }
 
+.doctor-details {
+  text-align: left;
+}
+
 .doctor-details h3 {
   font-size: 1.25rem;
   font-weight: 600;
   color: #2d3748;
   margin-bottom: 0.25rem;
+  text-align: left;
 }
 
 .specialization {
   color: #718096;
   font-size: 0.875rem;
   margin-bottom: 0.25rem;
+  text-align: left;
 }
 
 .clinic-name {
   color: #4a5568;
   font-size: 0.875rem;
+  text-align: left;
 }
 
 /* Status Badges */
@@ -235,6 +245,7 @@
 /* Appointment Body */
 .appointment-body {
   padding: 1.5rem;
+  text-align: left;
 }
 
 .appointment-info-grid {
@@ -248,18 +259,21 @@
   display: flex;
   flex-direction: column;
   gap: 0.25rem;
+  text-align: left;
 }
 
 .info-label {
   font-size: 0.875rem;
   color: #718096;
   font-weight: 500;
+  text-align: left;
 }
 
 .info-value {
   font-size: 1rem;
   color: #2d3748;
   font-weight: 600;
+  text-align: left;
 }
 
 /* Meeting Link Section */
@@ -269,6 +283,7 @@
   border-radius: 8px;
   padding: 1rem;
   margin-top: 1rem;
+  text-align: left;
 }
 
 .meeting-label {
@@ -276,6 +291,7 @@
   color: #0369a1;
   margin-bottom: 0.5rem;
   font-weight: 600;
+  text-align: left;
 }
 
 .meeting-link-btn {
@@ -301,6 +317,7 @@
   border-radius: 8px;
   padding: 1rem;
   margin-top: 1rem;
+  text-align: left;
 }
 
 .notes-label {
@@ -308,11 +325,13 @@
   color: #92400e;
   margin-bottom: 0.5rem;
   font-weight: 600;
+  text-align: left;
 }
 
 .notes-text {
   color: #78350f;
   font-size: 0.875rem;
+  text-align: left;
 }
 
 /* Cancellation Section */
@@ -322,6 +341,7 @@
   border-radius: 8px;
   padding: 1rem;
   margin-top: 1rem;
+  text-align: left;
 }
 
 .cancellation-label {
@@ -329,11 +349,13 @@
   color: #991b1b;
   margin-bottom: 0.5rem;
   font-weight: 600;
+  text-align: left;
 }
 
 .cancellation-text {
   color: #7f1d1d;
   font-size: 0.875rem;
+  text-align: left;
 }
 
 /* Appointment Footer */
@@ -350,6 +372,7 @@
   font-size: 0.75rem;
   color: #718096;
   font-family: monospace;
+  text-align: left;
 }
 
 .appointment-actions {

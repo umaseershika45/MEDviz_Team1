@@ -1,12 +1,18 @@
 import React, { useState, useEffect } from "react";
 import API from "../../../api/axiosConfig";
+import Header from '../PatientHeader/Header';
+import BackButton from '../../common/BackButton/BackButton';
 import "./Reports.css";
 
 const Reports = () => {
+  const [activeTab, setActiveTab] = useState('reports');
   const [reports, setReports] = useState([]);
+  const [prescriptions, setPrescriptions] = useState([]);
   const [loading, setLoading] = useState(true);
   const [viewModalOpen, setViewModalOpen] = useState(false);
   const [selectedReport, setSelectedReport] = useState(null);
+  const [prescriptionModalOpen, setPrescriptionModalOpen] = useState(false);
+  const [selectedPrescription, setSelectedPrescription] = useState(null);
   const [uploadModalOpen, setUploadModalOpen] = useState(false);
   const [uploadFile, setUploadFile] = useState(null);
   const [uploadData, setUploadData] = useState({
@@ -16,8 +22,12 @@ const Reports = () => {
   const [uploading, setUploading] = useState(false);
 
   useEffect(() => {
-    fetchReports();
-  }, []);
+    if (activeTab === 'reports') {
+      fetchReports();
+    } else if (activeTab === 'prescriptions') {
+      fetchPrescriptions();
+    }
+  }, [activeTab]);
 
   const fetchReports = async () => {
     try {
@@ -28,6 +38,32 @@ const Reports = () => {
       console.error("Error fetching reports:", error);
       if (error.response?.status === 401) {
         // Token expired or invalid
+        localStorage.removeItem("token");
+        window.location.href = "/login";
+      }
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const fetchPrescriptions = async () => {
+    try {
+      setLoading(true);
+      const userData = JSON.parse(localStorage.getItem('user') || '{}');
+      const patientId = userData.id || userData._id;
+
+      if (!patientId) {
+        console.error('No patient ID found');
+        setPrescriptions([]);
+        return;
+      }
+
+      const response = await API.get(`/prescriptions/patient/${patientId}`);
+      setPrescriptions(response.data.prescriptions || []);
+    } catch (error) {
+      console.error("Error fetching prescriptions:", error);
+      setPrescriptions([]);
+      if (error.response?.status === 401) {
         localStorage.removeItem("token");
         window.location.href = "/login";
       }
@@ -129,17 +165,58 @@ const Reports = () => {
     setUploadData({ reportType: 'Medical Report', description: '' });
   };
 
+  const handleViewPrescription = (prescription) => {
+    setSelectedPrescription(prescription);
+    setPrescriptionModalOpen(true);
+  };
+
+  const closePrescriptionModal = () => {
+    setPrescriptionModalOpen(false);
+    setSelectedPrescription(null);
+  };
+
   return (
-    <div className="reports-container">
-      <div className="reports-header">
-        <div className="header-content">
-          <div>
-            <h1>Medical Reports</h1>
-            <p>View and download your medical reports</p>
+    <>
+      <Header />
+      <div className="reports-container">
+        <BackButton />
+        <div className="reports-header">
+          <div className="header-content">
+            <div>
+              <h1>{activeTab === 'reports' ? 'Medical Reports' : 'My Prescriptions'}</h1>
+              <p>{activeTab === 'reports' ? 'View and download your medical reports' : 'View prescriptions from your doctors'}</p>
+            </div>
+            {activeTab === 'reports' && (
+              <button
+                className="upload-report-btn"
+                onClick={() => setUploadModalOpen(true)}
+              >
+                <svg
+                  xmlns="http://www.w3.org/2000/svg"
+                  width="20"
+                  height="20"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                >
+                  <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                  <polyline points="17 8 12 3 7 8"></polyline>
+                  <line x1="12" y1="3" x2="12" y2="15"></line>
+                </svg>
+                Upload Report
+              </button>
+            )}
           </div>
+        </div>
+
+        {/* Tabs */}
+        <div className="reports-tabs">
           <button
-            className="upload-report-btn"
-            onClick={() => setUploadModalOpen(true)}
+            className={`tab-btn ${activeTab === 'reports' ? 'active' : ''}`}
+            onClick={() => setActiveTab('reports')}
           >
             <svg
               xmlns="http://www.w3.org/2000/svg"
@@ -152,42 +229,64 @@ const Reports = () => {
               strokeLinecap="round"
               strokeLinejoin="round"
             >
-              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
-              <polyline points="17 8 12 3 7 8"></polyline>
-              <line x1="12" y1="3" x2="12" y2="15"></line>
+              <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+              <polyline points="14 2 14 8 20 8"></polyline>
             </svg>
-            Upload Report
+            Medical Reports
+          </button>
+          <button
+            className={`tab-btn ${activeTab === 'prescriptions' ? 'active' : ''}`}
+            onClick={() => setActiveTab('prescriptions')}
+          >
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              width="20"
+              height="20"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            >
+              <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
+              <line x1="9" y1="9" x2="15" y2="9"></line>
+              <line x1="9" y1="15" x2="15" y2="15"></line>
+            </svg>
+            Prescriptions
           </button>
         </div>
       </div>
 
-      {loading ? (
-        <div className="loading-container">
-          <div className="spinner"></div>
-          <p>Loading reports...</p>
-        </div>
-      ) : reports.length === 0 ? (
-        <div className="no-reports">
-          <svg
-            xmlns="http://www.w3.org/2000/svg"
-            width="120"
-            height="120"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="1.5"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          >
-            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
-            <polyline points="14 2 14 8 20 8"></polyline>
-            <line x1="12" y1="18" x2="12" y2="12"></line>
-            <line x1="9" y1="15" x2="15" y2="15"></line>
-          </svg>
-          <h3>No Reports Found</h3>
-          <p>You haven't uploaded any medical reports yet.</p>
-        </div>
-      ) : (
+      {/* Tab Content */}
+      {activeTab === 'reports' ? (
+        loading ? (
+          <div className="loading-container">
+            <div className="spinner"></div>
+            <p>Loading reports...</p>
+          </div>
+        ) : reports.length === 0 ? (
+          <div className="no-reports">
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              width="120"
+              height="120"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.5"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            >
+              <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+              <polyline points="14 2 14 8 20 8"></polyline>
+              <line x1="12" y1="18" x2="12" y2="12"></line>
+              <line x1="9" y1="15" x2="15" y2="15"></line>
+            </svg>
+            <h3>No Reports Found</h3>
+            <p>You haven't uploaded any medical reports yet.</p>
+          </div>
+        ) : (
         <div className="reports-table-container">
           <table className="reports-table">
             <thead>
@@ -288,6 +387,121 @@ const Reports = () => {
             </tbody>
           </table>
         </div>
+        )
+      ) : (
+        // Prescriptions Tab
+        loading ? (
+          <div className="loading-container">
+            <div className="spinner"></div>
+            <p>Loading prescriptions...</p>
+          </div>
+        ) : prescriptions.length === 0 ? (
+          <div className="no-reports">
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              width="120"
+              height="120"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.5"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            >
+              <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
+              <line x1="9" y1="9" x2="15" y2="9"></line>
+              <line x1="9" y1="15" x2="15" y2="15"></line>
+            </svg>
+            <h3>No Prescriptions Found</h3>
+            <p>You don't have any prescriptions yet. Your doctor will send prescriptions after consultations.</p>
+          </div>
+        ) : (
+          <div className="prescriptions-grid">
+            {prescriptions.map((prescription) => (
+              <div key={prescription._id} className="prescription-card">
+                <div className="prescription-card-header">
+                  <div className="doctor-info">
+                    <svg
+                      xmlns="http://www.w3.org/2000/svg"
+                      width="24"
+                      height="24"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="2"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      className="doctor-icon"
+                    >
+                      <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+                      <circle cx="12" cy="7" r="4"></circle>
+                    </svg>
+                    <div>
+                      <h3>Dr. {prescription.doctor_id?.full_name || 'Unknown'} {prescription.doctor_id?.last_name || ''}</h3>
+                      <p className="specialization">{prescription.doctor_id?.specialization || 'General Physician'}</p>
+                    </div>
+                  </div>
+                  <span className="prescription-date">{formatDate(prescription.created_at)}</span>
+                </div>
+
+                <div className="prescription-card-body">
+                  <div className="diagnosis-section">
+                    <h4>Diagnosis</h4>
+                    <p>{prescription.diagnosis}</p>
+                  </div>
+
+                  <div className="medicines-count">
+                    <svg
+                      xmlns="http://www.w3.org/2000/svg"
+                      width="20"
+                      height="20"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="2"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                    >
+                      <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
+                      <line x1="9" y1="9" x2="15" y2="9"></line>
+                      <line x1="9" y1="15" x2="15" y2="15"></line>
+                    </svg>
+                    <span>{prescription.medicines?.length || 0} Medicine{prescription.medicines?.length !== 1 ? 's' : ''} Prescribed</span>
+                  </div>
+
+                  {prescription.tests_recommended && (
+                    <div className="tests-recommended">
+                      <strong>Tests Recommended:</strong> {prescription.tests_recommended}
+                    </div>
+                  )}
+                </div>
+
+                <div className="prescription-card-footer">
+                  <button
+                    className="view-prescription-btn"
+                    onClick={() => handleViewPrescription(prescription)}
+                  >
+                    <svg
+                      xmlns="http://www.w3.org/2000/svg"
+                      width="18"
+                      height="18"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="2"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                    >
+                      <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                      <circle cx="12" cy="12" r="3"></circle>
+                    </svg>
+                    View Details
+                  </button>
+                </div>
+              </div>
+            ))}
+          </div>
+        )
       )}
 
       {/* View Modal */}
@@ -469,7 +683,135 @@ const Reports = () => {
           </div>
         </div>
       )}
-    </div>
+
+      {/* Prescription Detail Modal */}
+      {prescriptionModalOpen && selectedPrescription && (
+        <div className="modal-overlay" onClick={closePrescriptionModal}>
+          <div className="prescription-detail-modal" onClick={(e) => e.stopPropagation()}>
+            <div className="modal-header">
+              <h2>Prescription Details</h2>
+              <button className="close-btn" onClick={closePrescriptionModal}>
+                <svg
+                  xmlns="http://www.w3.org/2000/svg"
+                  width="24"
+                  height="24"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                >
+                  <line x1="18" y1="6" x2="6" y2="18"></line>
+                  <line x1="6" y1="6" x2="18" y2="18"></line>
+                </svg>
+              </button>
+            </div>
+
+            <div className="prescription-detail-body">
+              {/* Doctor and Patient Info */}
+              <div className="prescription-info-section">
+                <div className="info-row">
+                  <div className="info-item">
+                    <strong>Doctor:</strong>
+                    <p>Dr. {selectedPrescription.doctor_id?.full_name || 'Unknown'} {selectedPrescription.doctor_id?.last_name || ''}</p>
+                    <span className="specialization-badge">{selectedPrescription.doctor_id?.specialization || 'General Physician'}</span>
+                  </div>
+                  <div className="info-item">
+                    <strong>Date:</strong>
+                    <p>{formatDate(selectedPrescription.created_at)}</p>
+                  </div>
+                </div>
+                <div className="info-row">
+                  <div className="info-item">
+                    <strong>Patient:</strong>
+                    <p>{selectedPrescription.patient_name}</p>
+                  </div>
+                  <div className="info-item">
+                    <strong>Age:</strong>
+                    <p>{selectedPrescription.patient_age} years</p>
+                  </div>
+                  <div className="info-item">
+                    <strong>Gender:</strong>
+                    <p>{selectedPrescription.patient_gender}</p>
+                  </div>
+                </div>
+              </div>
+
+              {/* Diagnosis */}
+              <div className="prescription-section-detail">
+                <h3>Diagnosis</h3>
+                <p className="diagnosis-text">{selectedPrescription.diagnosis}</p>
+              </div>
+
+              {/* Medicines */}
+              {selectedPrescription.medicines && selectedPrescription.medicines.length > 0 && (
+                <div className="prescription-section-detail">
+                  <h3>Prescribed Medicines</h3>
+                  <div className="medicines-list-detail">
+                    {selectedPrescription.medicines.map((medicine, index) => (
+                      <div key={index} className="medicine-item-detail">
+                        <div className="medicine-number">{index + 1}</div>
+                        <div className="medicine-details">
+                          <h4>{medicine.medicine_name}</h4>
+                          <div className="medicine-meta">
+                            <span><strong>Dosage:</strong> {medicine.dosage}</span>
+                            <span><strong>Duration:</strong> {medicine.duration}</span>
+                          </div>
+                          {medicine.notes && (
+                            <p className="medicine-notes">{medicine.notes}</p>
+                          )}
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              {/* Tests Recommended */}
+              {selectedPrescription.tests_recommended && (
+                <div className="prescription-section-detail">
+                  <h3>Recommended Tests</h3>
+                  <p>{selectedPrescription.tests_recommended}</p>
+                </div>
+              )}
+
+              {/* Additional Advice */}
+              {selectedPrescription.additional_advice && (
+                <div className="prescription-section-detail">
+                  <h3>Additional Advice</h3>
+                  <p>{selectedPrescription.additional_advice}</p>
+                </div>
+              )}
+            </div>
+
+            <div className="modal-footer">
+              <button className="print-btn" onClick={() => window.print()}>
+                <svg
+                  xmlns="http://www.w3.org/2000/svg"
+                  width="18"
+                  height="18"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                >
+                  <polyline points="6 9 6 2 18 2 18 9"></polyline>
+                  <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path>
+                  <rect x="6" y="14" width="12" height="8"></rect>
+                </svg>
+                Print Prescription
+              </button>
+              <button className="close-modal-btn" onClick={closePrescriptionModal}>
+                Close
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+    </>
   );
 };
 

@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import API from '../../../api/axiosConfig';
 import Header from '../PatientHeader/Header';
+import BackButton from '../../common/BackButton/BackButton';
 import './Notifications.css';
 
 const Notifications = () => {
@@ -81,18 +82,51 @@ const Notifications = () => {
   };
 
   const getNotificationIcon = (type) => {
-    switch (type) {
+    // Icons removed for professional appearance
+    return '';
+  };
+
+  const getNotificationTitle = (notification) => {
+    if (notification.title) return notification.title;
+
+    switch (notification.type) {
       case 'appointment':
-        return '📅';
+        return 'Appointment Update';
+      case 'appointment_accepted':
+        return 'Appointment Approved';
+      case 'appointment_rejected':
+        return 'Appointment Declined';
+      case 'appointment_rescheduled':
+        return 'Appointment Rescheduled';
+      case 'appointment_cancelled':
+        return 'Appointment Cancelled';
       case 'reminder':
-        return '⏰';
+        return 'Reminder';
       case 'report':
-        return '📄';
+        return 'Report Ready';
       case 'message':
-        return '💬';
+        return 'New Message';
+      case 'prescription':
+        return 'New Prescription';
+      case 'system':
+        return 'System Notification';
       default:
-        return '🔔';
+        return 'Notification';
     }
+  };
+
+  const getSenderInfo = (notification) => {
+    // Use new sender fields first, fallback to legacy fields
+    if (notification.sender_name) {
+      return `From: ${notification.sender_name}`;
+    }
+    if (notification.sender_type === 'System') {
+      return 'From: MEDviz System';
+    }
+    if (notification.doctor_id && notification.doctor_id.full_name) {
+      return `From: Dr. ${notification.doctor_id.full_name} ${notification.doctor_id.last_name}`;
+    }
+    return null;
   };
 
   const formatTimeAgo = (dateString) => {
@@ -120,6 +154,14 @@ const Notifications = () => {
     ? notifications
     : filterType === 'unread'
     ? notifications.filter(n => !n.is_read)
+    : filterType === 'appointment'
+    ? notifications.filter(n =>
+        n.type === 'appointment' ||
+        n.type === 'appointment_accepted' ||
+        n.type === 'appointment_rejected' ||
+        n.type === 'appointment_rescheduled' ||
+        n.type === 'appointment_cancelled'
+      )
     : notifications.filter(n => n.type === filterType);
 
   const unreadCount = notifications.filter(n => !n.is_read).length;
@@ -128,6 +170,7 @@ const Notifications = () => {
     <div className="notifications-page">
       <Header />
       <div className="notifications-container">
+        <BackButton />
         <div className="notifications-header">
           <div>
             <h1>Notifications</h1>
@@ -160,7 +203,13 @@ const Notifications = () => {
             className={`filter-btn ${filterType === 'appointment' ? 'active' : ''}`}
             onClick={() => setFilterType('appointment')}
           >
-            Appointments ({notifications.filter(n => n.type === 'appointment').length})
+            Appointments ({notifications.filter(n =>
+              n.type === 'appointment' ||
+              n.type === 'appointment_accepted' ||
+              n.type === 'appointment_rejected' ||
+              n.type === 'appointment_rescheduled' ||
+              n.type === 'appointment_cancelled'
+            ).length})
           </button>
         </div>
 
@@ -173,7 +222,7 @@ const Notifications = () => {
             </div>
           ) : filteredNotifications.length === 0 ? (
             <div className="empty-state">
-              <div className="empty-icon">🔔</div>
+              <div className="empty-icon"></div>
               <h3>No notifications</h3>
               <p>
                 {filterType === 'unread'
@@ -194,20 +243,16 @@ const Notifications = () => {
                 <div className="notification-content">
                   <div className="notification-header-row">
                     <h3 className="notification-title">
-                      {notification.type === 'appointment' && 'Appointment Update'}
-                      {notification.type === 'reminder' && 'Reminder'}
-                      {notification.type === 'report' && 'Report Ready'}
-                      {notification.type === 'message' && 'New Message'}
-                      {!['appointment', 'reminder', 'report', 'message'].includes(notification.type) && 'Notification'}
+                      {getNotificationTitle(notification)}
                     </h3>
                     <span className="notification-time">
                       {formatTimeAgo(notification.created_at)}
                     </span>
                   </div>
                   <p className="notification-message">{notification.message}</p>
-                  {notification.doctor_id && (
-                    <p className="notification-doctor">
-                      From: Dr. {notification.doctor_id.full_name} {notification.doctor_id.last_name}
+                  {getSenderInfo(notification) && (
+                    <p className="notification-sender">
+                      {getSenderInfo(notification)}
                     </p>
                   )}
                   {!notification.is_read && (

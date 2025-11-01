@@ -6,7 +6,6 @@ import doctorService from '../../../services/doctorService';
 const DoctorSettings = () => {
   const [settings, setSettings] = useState({
     twoFactorAuth: false,
-    forcePasswordReset: true,
     blockSuspiciousLogin: true,
     sessionTimeout: '30',
     allowNotifications: true,
@@ -33,7 +32,6 @@ const DoctorSettings = () => {
 
       setSettings({
         twoFactorAuth: settingsData.two_factor_enabled || false,
-        forcePasswordReset: settingsData.password_reset_frequency === '90' || false,
         blockSuspiciousLogin: true, // Not in backend, keep default
         sessionTimeout: settingsData.session_timeout || '30',
         allowNotifications: settingsData.email_notifications || settingsData.sms_notifications || true,
@@ -54,7 +52,6 @@ const DoctorSettings = () => {
 
       const settingsData = {
         two_factor_enabled: settings.twoFactorAuth,
-        password_reset_frequency: settings.forcePasswordReset ? '90' : '0',
         session_timeout: settings.sessionTimeout,
         email_notifications: settings.emailNotifications,
         sms_notifications: settings.smsNotifications
@@ -94,19 +91,6 @@ const DoctorSettings = () => {
             type="checkbox"
             checked={settings.twoFactorAuth}
             onChange={(e) => setSettings({...settings, twoFactorAuth: e.target.checked})}
-            className="toggle-switch"
-          />
-        </div>
-
-        <div className="setting-item">
-          <div className="setting-info">
-            <label>Force Password Reset Every 90 Days</label>
-            <p>Require password changes for enhanced security</p>
-          </div>
-          <input
-            type="checkbox"
-            checked={settings.forcePasswordReset}
-            onChange={(e) => setSettings({...settings, forcePasswordReset: e.target.checked})}
             className="toggle-switch"
           />
         </div>

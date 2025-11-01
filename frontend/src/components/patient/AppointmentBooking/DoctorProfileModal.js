@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import API from '../../../api/axiosConfig';
+import ClinicLocationMap from './ClinicLocationMap';
 import './DoctorProfileModal.css';
 
 const DoctorProfileModal = ({ doctor, onClose }) => {
@@ -13,6 +14,9 @@ const DoctorProfileModal = ({ doctor, onClose }) => {
     reason: '',
     symptoms: '',
     notes: ''
+  });
+  const [validationErrors, setValidationErrors] = useState({
+    reason: ''
   });
   const [bookingConfirmed, setBookingConfirmed] = useState(false);
   const [appointmentId, setAppointmentId] = useState(null);
@@ -84,14 +88,42 @@ const DoctorProfileModal = ({ doctor, onClose }) => {
     setStep(3);
   };
 
+  const validateReason = (value) => {
+    if (!value || value.trim().length === 0) {
+      return "Reason for appointment is required";
+    }
+    if (value.trim().length < 10) {
+      return "Please provide at least 10 characters for meaningful description";
+    }
+    return "";
+  };
+
   const handleFormChange = (e) => {
+    const { name, value } = e.target;
+
     setFormData(prev => ({
       ...prev,
-      [e.target.name]: e.target.value
+      [name]: value
     }));
+
+    // Validate reason field
+    if (name === 'reason') {
+      setValidationErrors(prev => ({
+        ...prev,
+        reason: validateReason(value)
+      }));
+    }
   };
 
   const handleBookAppointment = async () => {
+    // Validate reason before booking
+    const reasonError = validateReason(formData.reason);
+    if (reasonError) {
+      setValidationErrors({ reason: reasonError });
+      alert('Please provide a valid reason for appointment (minimum 10 characters)');
+      return;
+    }
+
     try {
       // Get patient ID from localStorage or auth context
       const patientData = JSON.parse(localStorage.getItem('user') || '{}');
@@ -242,11 +274,11 @@ Thank you for choosing MEDviz!
             <div className="profile-section">
               <h3>Details</h3>
               <div className="detail-row">
-                <span className="detail-label">📍 Location:</span>
+                <span className="detail-label">Location:</span>
                 <span>{doctor.location || 'N/A'}</span>
               </div>
               <div className="detail-row">
-                <span className="detail-label">⏰ Availability:</span>
+                <span className="detail-label">Availability:</span>
                 <span className={`badge-${(doctor.availability || 'offline').toLowerCase()}`}>
                   {doctor.availability || 'Offline'}
                 </span>
@@ -292,14 +324,14 @@ Thank you for choosing MEDviz!
                     className={`type-btn ${consultationType === 'Online' ? 'active' : ''}`}
                     onClick={() => setConsultationType('Online')}
                   >
-                    📹 Online
+                    Online
                   </button>
                 )}
                 <button
                   className={`type-btn ${consultationType === 'Offline' ? 'active' : ''}`}
                   onClick={() => setConsultationType('Offline')}
                 >
-                  🏥 In-Person
+                  In-Person
                 </button>
               </div>
             </div>
@@ -335,7 +367,7 @@ Thank you for choosing MEDviz!
                         className="slot-btn"
                         onClick={() => handleSlotSelect(slot)}
                       >
-                        <span className="slot-time">⏰ {slot}</span>
+                        <span className="slot-time">{slot}</span>
                         <span className="slot-status">Available</span>
                       </button>
                     ))}
@@ -376,19 +408,48 @@ Thank you for choosing MEDviz!
                 <span className="summary-label">Type:</span>
                 <span>{consultationType}</span>
               </div>
+              {(consultationType === 'Offline' || consultationType === 'In-Person' || consultationType === 'In-Person Consultation') && (
+                <>
+                  <div className="summary-item">
+                    <span className="summary-label">Clinic:</span>
+                    <span>{doctor.clinic_name || 'N/A'}</span>
+                  </div>
+                  <div className="summary-item">
+                    <span className="summary-label">Location:</span>
+                    <span>{doctor.clinic_address || doctor.address || 'N/A'}</span>
+                  </div>
+                </>
+              )}
             </div>
+
+            {(consultationType === 'Offline' || consultationType === 'In-Person' || consultationType === 'In-Person Consultation') && (
+              <div className="clinic-reminder-box">
+                <div className="reminder-icon">📍</div>
+                <div className="reminder-text">
+                  <strong>In-Person Consultation</strong>
+                  <p>This appointment will be at the clinic. Please arrive 10 minutes early.</p>
+                </div>
+              </div>
+            )}
 
             <div className="form-section">
               <div className="form-group">
-                <label>Reason for Visit *</label>
-                <input
-                  type="text"
+                <label>Reason for Appointment *</label>
+                <textarea
                   name="reason"
                   value={formData.reason}
                   onChange={handleFormChange}
-                  placeholder="e.g., Regular checkup, Follow-up, etc."
+                  placeholder="Please describe what you are suffering from or why you seek consultation (minimum 10 characters)..."
+                  rows="3"
                   required
+                  className={validationErrors.reason ? 'error-input' : ''}
                 />
+                {validationErrors.reason && (
+                  <span className="validation-error">{validationErrors.reason}</span>
+                )}
+                <span className="character-count">
+                  {formData.reason.length} characters (minimum 10 required)
+                </span>
               </div>
 
               <div className="form-group">
@@ -422,7 +483,7 @@ Thank you for choosing MEDviz!
               <button
                 className="btn-primary-large"
                 onClick={handleBookAppointment}
-                disabled={!formData.reason || !formData.symptoms}
+                disabled={!formData.reason || formData.reason.length < 10 || !formData.symptoms}
               >
                 Confirm Booking
               </button>
@@ -436,8 +497,12 @@ Thank you for choosing MEDviz!
             <div className="success-icon">✓</div>
             <h2>Appointment Booked Successfully!</h2>
             <p className="success-message">
-              Your appointment has been scheduled. The doctor will receive a notification.
+              Your appointment has been scheduled and your details have been sent to the doctor.
             </p>
+            <div className="confirmation-notice">
+              <strong>Confirmation Sent!</strong>
+              <p>The doctor has received your appointment request including your reason for consultation. You will be notified once the doctor confirms the appointment.</p>
+            </div>
 
             <div className="confirmation-box">
               <h3>Appointment Details</h3>
@@ -466,19 +531,35 @@ Thank you for choosing MEDviz!
                 <span className="conf-value">{consultationType}</span>
               </div>
               <div className="confirmation-item">
+                <span className="conf-label">Reason:</span>
+                <span className="conf-value">{formData.reason}</span>
+              </div>
+              <div className="confirmation-item">
                 <span className="conf-label">Status:</span>
                 <span className="status-pending">Pending Confirmation</span>
               </div>
             </div>
 
+            {/* Show clinic location map for offline/in-person consultations */}
+            {(consultationType === 'Offline' || consultationType === 'In-Person' || consultationType === 'In-Person Consultation') && (
+              <ClinicLocationMap
+                clinicName={doctor.clinic_name || 'Clinic'}
+                clinicAddress={doctor.clinic_address || doctor.address || 'Address not available'}
+                doctorName={doctor.name}
+              />
+            )}
+
             <div className="info-box">
-              <p>📧 A confirmation email has been sent to your registered email address.</p>
-              <p>📱 You will receive a notification once the doctor confirms your appointment.</p>
+              <p>A confirmation email has been sent to your registered email address.</p>
+              <p>You will receive a notification once the doctor confirms your appointment.</p>
+              {(consultationType === 'Offline' || consultationType === 'In-Person' || consultationType === 'In-Person Consultation') && (
+                <p><strong>Note:</strong> This is an in-person consultation. Please visit the clinic at the location shown above.</p>
+              )}
             </div>
 
             <div className="confirmation-actions">
               <button className="btn-outline" onClick={handleDownloadSummary}>
-                📥 Download Summary
+                Download Summary
               </button>
               <button className="btn-outline" onClick={onClose}>
                 Print

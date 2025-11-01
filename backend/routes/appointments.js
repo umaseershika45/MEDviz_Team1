@@ -99,17 +99,44 @@ router.post('/', async (req, res) => {
 
     await appointment.save();
 
-    // Create notification for doctor
-    const notification = new Notification({
-      doctor_id,
-      patient_id,
-      patient_name,
+    // Create notification for doctor (RECEIVER: Doctor, SENDER: Patient)
+    const doctorNotification = new Notification({
+      receiver_id: doctor_id,
+      receiver_type: 'Doctor',
+      sender_id: patient_id,
+      sender_type: 'Patient',
+      sender_name: patient_name,
       appointment_id: appointment._id,
+      title: 'New Appointment Request',
       message: `New appointment request from ${patient_name}`,
       type: 'appointment',
-      status: 'pending'
+      action_link: '/doctor/appointments',
+      status: 'pending',
+      // Legacy fields for backward compatibility
+      doctor_id,
+      patient_id,
+      patient_name
     });
-    await notification.save();
+    await doctorNotification.save();
+
+    // Create confirmation notification for patient (RECEIVER: Patient, SENDER: System)
+    const patientConfirmation = new Notification({
+      receiver_id: patient_id,
+      receiver_type: 'Patient',
+      sender_type: 'System',
+      sender_name: 'MEDviz System',
+      appointment_id: appointment._id,
+      title: 'Appointment Request Sent',
+      message: `Your appointment request has been sent to the doctor. You will be notified once the doctor reviews your request.`,
+      type: 'appointment',
+      action_link: '/patient/appointments',
+      status: 'pending',
+      // Legacy fields
+      doctor_id,
+      patient_id,
+      patient_name
+    });
+    await patientConfirmation.save();
 
     // Create task for doctor to approve appointment
     const task = new Task({
@@ -172,17 +199,55 @@ router.post('/book', async (req, res) => {
 
     await appointment.save();
 
-    // Create notification for doctor
-    const notification = new Notification({
+    // Get doctor details for clinic information
+    const doctor = await Doctor.findById(doctorId);
+    const clinicInfo = doctor && (consultationType === 'In-Person Consultation' || consultationType === 'Offline')
+      ? ` at ${doctor.clinic_name || 'clinic'} (${doctor.clinic_address || 'clinic address'})`
+      : '';
+
+    // Create notification for doctor (RECEIVER: Doctor, SENDER: Patient)
+    const doctorNotification = new Notification({
+      receiver_id: doctorId,
+      receiver_type: 'Doctor',
+      sender_id: patientId,
+      sender_type: 'Patient',
+      sender_name: patientName || 'Patient',
+      appointment_id: appointment._id,
+      title: 'New Appointment Request',
+      message: `New appointment request from ${patientName || 'a patient'} for ${consultationType || 'consultation'} on ${new Date(date).toLocaleDateString()} at ${time}${clinicInfo}`,
+      type: 'appointment',
+      action_link: '/doctor/appointments',
+      status: 'pending',
+      // Legacy fields
       doctor_id: doctorId,
       patient_id: patientId,
-      patient_name: patientName || 'Patient',
-      appointment_id: appointment._id,
-      message: `New appointment request from ${patientName || 'a patient'}`,
-      type: 'appointment',
-      status: 'pending'
+      patient_name: patientName || 'Patient'
     });
-    await notification.save();
+    await doctorNotification.save();
+
+    // Create confirmation notification for patient (RECEIVER: Patient, SENDER: System)
+    const isOfflineConsultation = consultationType === 'In-Person Consultation' || consultationType === 'Offline';
+    const patientMessage = isOfflineConsultation
+      ? `Your in-person appointment request has been sent to the doctor. Please visit ${doctor?.clinic_name || 'the clinic'} at ${doctor?.clinic_address || 'the clinic address'} on ${new Date(date).toLocaleDateString()} at ${time}. You will be notified once the doctor confirms.`
+      : `Your appointment request has been sent to the doctor. You will be notified once the doctor reviews your request.`;
+
+    const patientConfirmation = new Notification({
+      receiver_id: patientId,
+      receiver_type: 'Patient',
+      sender_type: 'System',
+      sender_name: 'MEDviz System',
+      appointment_id: appointment._id,
+      title: isOfflineConsultation ? 'In-Person Appointment Request Sent' : 'Appointment Request Sent',
+      message: patientMessage,
+      type: 'appointment',
+      action_link: '/patient/appointments',
+      status: 'pending',
+      // Legacy fields
+      doctor_id: doctorId,
+      patient_id: patientId,
+      patient_name: patientName || 'Patient'
+    });
+    await patientConfirmation.save();
 
     // Create task for doctor to approve appointment
     const task = new Task({
@@ -302,34 +367,38 @@ router.post('/:id/approve', async (req, res) => {
     const doctorName = doctor ? `Dr. ${doctor.full_name} ${doctor.last_name}` : 'Doctor';
 
     // Mark the original notification as processed
-    await Notification.findOneAndUpdate(
-      { appointment_id: id, type: 'appointment' },
+    await Notification.updateMany(
+      { appointment_id: id, type: 'appointment', status: 'pending' },
       { status: 'processed' }
     );
 
-    // Create notification for patient (approval) - only to patient
+    // Create notification for patient (approval) - RECEIVER: Patient, SENDER: Doctor
+    const isOffline = appointment.service_type === 'In-Person Consultation';
+    const clinicDetails = isOffline && doctor
+      ? ` at ${doctor.clinic_name || 'clinic'} (${doctor.clinic_address || 'clinic address'})`
+      : '';
+    const appointmentMessage = isOffline
+      ? `Your in-person appointment with ${doctorName} has been approved for ${new Date(appointment.appointment_date).toLocaleDateString()} at ${appointment.appointment_time}${clinicDetails}. Please arrive 10 minutes early.`
+      : `Your appointment with ${doctorName} has been approved for ${new Date(appointment.appointment_date).toLocaleDateString()} at ${appointment.appointment_time}${meeting_link ? `. Meeting link: ${meeting_link}` : ''}`;
+
     const patientNotification = new Notification({
+      receiver_id: appointment.patient_id,
+      receiver_type: 'Patient',
+      sender_id: appointment.doctor_id,
+      sender_type: 'Doctor',
+      sender_name: doctorName,
+      appointment_id: appointment._id,
+      title: 'Appointment Approved',
+      message: appointmentMessage,
+      type: 'appointment_accepted',
+      action_link: '/patient/appointments',
+      status: 'pending',
+      // Legacy fields
       doctor_id: appointment.doctor_id,
       patient_id: appointment.patient_id,
-      patient_name: appointment.patient_name,
-      appointment_id: appointment._id,
-      message: `✅ Your appointment has been approved by ${doctorName} for ${new Date(appointment.appointment_date).toLocaleDateString()} at ${appointment.appointment_time}. Meeting link: ${meeting_link}`,
-      type: 'appointment',
-      status: 'pending'
+      patient_name: appointment.patient_name
     });
     await patientNotification.save();
-
-    // Create alert notification for patient only
-    const patientAlert = new Notification({
-      doctor_id: appointment.doctor_id,
-      patient_id: appointment.patient_id,
-      patient_name: appointment.patient_name,
-      appointment_id: appointment._id,
-      message: `🔔 Appointment Confirmed! You have an appointment with ${doctorName} on ${new Date(appointment.appointment_date).toLocaleDateString()} at ${appointment.appointment_time}`,
-      type: 'alert',
-      status: 'pending'
-    });
-    await patientAlert.save();
 
     // Mark the doctor's approval task as completed
     await Task.findOneAndUpdate(
@@ -352,6 +421,10 @@ router.post('/:id/approve', async (req, res) => {
     await doctorScheduledTask.save();
 
     // Create task for patient for the upcoming appointment
+    const patientTaskDescription = isOffline
+      ? `You have an in-person appointment with ${doctorName} on ${new Date(appointment.appointment_date).toLocaleDateString()} at ${appointment.appointment_time}${clinicDetails}. Please arrive 10 minutes early and bring necessary medical documents.`
+      : `You have an appointment with ${doctorName} on ${new Date(appointment.appointment_date).toLocaleDateString()} at ${appointment.appointment_time}. Please prepare necessary documents and join on time. Meeting link: ${meeting_link}`;
+
     const patientTask = new Task({
       doctor_id: appointment.doctor_id,
       patient_id: appointment.patient_id,
@@ -360,7 +433,7 @@ router.post('/:id/approve', async (req, res) => {
       assigned_to: 'patient',
       task_type: 'upcoming_appointment',
       title: 'Upcoming Appointment',
-      description: `You have an appointment with ${doctorName} on ${new Date(appointment.appointment_date).toLocaleDateString()} at ${appointment.appointment_time}. Please prepare necessary documents and join on time. Meeting link: ${meeting_link}`,
+      description: patientTaskDescription,
       priority: 'high',
       related_appointment_id: appointment._id
     });
@@ -400,22 +473,34 @@ router.post('/:id/reject', async (req, res) => {
     await appointment.save();
 
     // Mark the original notification as processed
-    await Notification.findOneAndUpdate(
-      { appointment_id: id, type: 'appointment' },
+    await Notification.updateMany(
+      { appointment_id: id, type: 'appointment', status: 'pending' },
       { status: 'processed' }
     );
 
-    // Create notification for patient
-    const notification = new Notification({
+    // Get doctor information
+    const doctor = await Doctor.findById(appointment.doctor_id);
+    const doctorName = doctor ? `Dr. ${doctor.full_name} ${doctor.last_name}` : 'Doctor';
+
+    // Create notification for patient - RECEIVER: Patient, SENDER: Doctor
+    const patientNotification = new Notification({
+      receiver_id: appointment.patient_id,
+      receiver_type: 'Patient',
+      sender_id: appointment.doctor_id,
+      sender_type: 'Doctor',
+      sender_name: doctorName,
+      appointment_id: appointment._id,
+      title: 'Appointment Declined',
+      message: `Your appointment request has been declined by ${doctorName}. Reason: ${appointment.cancellation_reason}`,
+      type: 'appointment_rejected',
+      action_link: '/patient/appointments',
+      status: 'pending',
+      // Legacy fields
       doctor_id: appointment.doctor_id,
       patient_id: appointment.patient_id,
-      patient_name: appointment.patient_name,
-      appointment_id: appointment._id,
-      message: `Your appointment request has been declined. Reason: ${appointment.cancellation_reason}`,
-      type: 'appointment',
-      status: 'processed'
+      patient_name: appointment.patient_name
     });
-    await notification.save();
+    await patientNotification.save();
 
     // Update related task to completed
     await Task.findOneAndUpdate(
@@ -467,29 +552,25 @@ router.put('/:id/reschedule', async (req, res) => {
     const doctor = await Doctor.findById(appointment.doctor_id);
     const doctorName = doctor ? `Dr. ${doctor.full_name} ${doctor.last_name}` : 'Doctor';
 
-    // Create notification for patient only
+    // Create notification for patient only - RECEIVER: Patient, SENDER: Doctor
     const patientNotification = new Notification({
+      receiver_id: appointment.patient_id,
+      receiver_type: 'Patient',
+      sender_id: appointment.doctor_id,
+      sender_type: 'Doctor',
+      sender_name: doctorName,
+      appointment_id: appointment._id,
+      title: 'Appointment Rescheduled',
+      message: `Your appointment with ${doctorName} has been rescheduled to ${new Date(new_date).toLocaleDateString()} at ${new_time}. ${reschedule_reason ? `Reason: ${reschedule_reason}` : ''}`,
+      type: 'appointment_rescheduled',
+      action_link: '/patient/appointments',
+      status: 'pending',
+      // Legacy fields
       doctor_id: appointment.doctor_id,
       patient_id: appointment.patient_id,
-      patient_name: appointment.patient_name,
-      appointment_id: appointment._id,
-      message: `Your appointment has been rescheduled to ${new Date(new_date).toLocaleDateString()} at ${new_time}. Reason: ${reschedule_reason || 'Rescheduled by doctor'}`,
-      type: 'appointment',
-      status: 'pending'
+      patient_name: appointment.patient_name
     });
     await patientNotification.save();
-
-    // Create alert notification for patient only
-    const patientAlert = new Notification({
-      doctor_id: appointment.doctor_id,
-      patient_id: appointment.patient_id,
-      patient_name: appointment.patient_name,
-      appointment_id: appointment._id,
-      message: `⚠️ Appointment Rescheduled! Your appointment with ${doctorName} has been moved to ${new Date(new_date).toLocaleDateString()} at ${new_time}`,
-      type: 'alert',
-      status: 'pending'
-    });
-    await patientAlert.save();
 
     res.json({
       success: true,
@@ -528,29 +609,25 @@ router.delete('/:id', async (req, res) => {
     const doctor = await Doctor.findById(appointment.doctor_id);
     const doctorName = doctor ? `Dr. ${doctor.full_name} ${doctor.last_name}` : 'Doctor';
 
-    // Create notification for patient only
+    // Create notification for patient only - RECEIVER: Patient, SENDER: Doctor
     const patientNotification = new Notification({
+      receiver_id: appointment.patient_id,
+      receiver_type: 'Patient',
+      sender_id: appointment.doctor_id,
+      sender_type: 'Doctor',
+      sender_name: doctorName,
+      appointment_id: appointment._id,
+      title: 'Appointment Cancelled',
+      message: `Your appointment with ${doctorName} on ${new Date(appointment.appointment_date).toLocaleDateString()} at ${appointment.appointment_time} has been cancelled. Reason: ${appointment.cancellation_reason}`,
+      type: 'appointment_cancelled',
+      action_link: '/patient/appointments',
+      status: 'pending',
+      // Legacy fields
       doctor_id: appointment.doctor_id,
       patient_id: appointment.patient_id,
-      patient_name: appointment.patient_name,
-      appointment_id: appointment._id,
-      message: `Your appointment has been cancelled. Reason: ${appointment.cancellation_reason}`,
-      type: 'appointment',
-      status: 'pending'
+      patient_name: appointment.patient_name
     });
     await patientNotification.save();
-
-    // Create alert notification for patient only
-    const patientAlert = new Notification({
-      doctor_id: appointment.doctor_id,
-      patient_id: appointment.patient_id,
-      patient_name: appointment.patient_name,
-      appointment_id: appointment._id,
-      message: `❌ Appointment Cancelled! Your appointment with ${doctorName} on ${new Date(appointment.appointment_date).toLocaleDateString()} at ${appointment.appointment_time} has been cancelled. Reason: ${appointment.cancellation_reason}`,
-      type: 'alert',
-      status: 'pending'
-    });
-    await patientAlert.save();
 
     res.json({
       success: true,

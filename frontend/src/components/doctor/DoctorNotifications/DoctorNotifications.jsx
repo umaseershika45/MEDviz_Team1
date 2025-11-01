@@ -29,6 +29,64 @@ const DoctorNotifications = () => {
     }
   };
 
+  const getNotificationIcon = (type) => {
+    switch (type) {
+      case 'appointment':
+        return <FaCalendarAlt />;
+      case 'appointment_accepted':
+        return <FaCalendarAlt />;
+      case 'appointment_rejected':
+        return <FaCalendarAlt />;
+      case 'appointment_rescheduled':
+        return <FaCalendarAlt />;
+      case 'appointment_cancelled':
+        return <FaCalendarAlt />;
+      case 'prescription':
+        return <FaFileAlt />;
+      case 'alert':
+        return <FaExclamationCircle />;
+      default:
+        return <FaBell />;
+    }
+  };
+
+  const getNotificationTitle = (notification) => {
+    if (notification.title) return notification.title;
+
+    switch (notification.type) {
+      case 'appointment':
+        return 'New Appointment Request';
+      case 'appointment_accepted':
+        return 'Appointment Approved';
+      case 'appointment_rejected':
+        return 'Appointment Declined';
+      case 'appointment_rescheduled':
+        return 'Appointment Rescheduled';
+      case 'appointment_cancelled':
+        return 'Appointment Cancelled';
+      case 'prescription':
+        return 'Prescription';
+      case 'alert':
+        return 'Alert';
+      default:
+        return 'Notification';
+    }
+  };
+
+  const getSenderInfo = (notification) => {
+    // Use new sender fields first, fallback to legacy fields
+    if (notification.sender_name) {
+      return `From: ${notification.sender_name}`;
+    }
+    if (notification.sender_type === 'Patient' && notification.patient_name) {
+      return `From: ${notification.patient_name}`;
+    }
+    if (notification.sender_type === 'System') {
+      return 'System Notification';
+    }
+    return null;
+  };
+
   const formatTimeAgo = (date) => {
     const seconds = Math.floor((new Date() - new Date(date)) / 1000);
     const intervals = {
@@ -70,7 +128,15 @@ const DoctorNotifications = () => {
 
   return (
     <div className="doctor-notifications">
-      <h1>Notifications</h1>
+      <div className="notifications-header">
+        <h1>Notifications</h1>
+        <p className="notifications-subtitle">
+          {notifications.filter(n => !n.is_read).length > 0
+            ? `${notifications.filter(n => !n.is_read).length} unread notification${notifications.filter(n => !n.is_read).length > 1 ? 's' : ''}`
+            : 'All caught up!'}
+        </p>
+      </div>
+
       <div className="notifications-container">
         {notifications.length > 0 ? (
           notifications.map(notification => (
@@ -80,12 +146,17 @@ const DoctorNotifications = () => {
               onClick={() => handleMarkAsRead(notification._id)}
               style={{ cursor: 'pointer' }}
             >
-              <FaBell className="notification-icon" />
+              <div className="notification-icon-wrapper">
+                {getNotificationIcon(notification.type)}
+              </div>
               <div className="notification-content">
-                <p>{notification.message}</p>
-                <span className="notification-time">{formatTimeAgo(notification.created_at)}</span>
-                {notification.patient_name && (
-                  <span className="notification-sender"> • From: {notification.patient_name}</span>
+                <div className="notification-header-row">
+                  <h3 className="notification-title">{getNotificationTitle(notification)}</h3>
+                  <span className="notification-time">{formatTimeAgo(notification.created_at)}</span>
+                </div>
+                <p className="notification-message">{notification.message}</p>
+                {getSenderInfo(notification) && (
+                  <p className="notification-sender-info">{getSenderInfo(notification)}</p>
                 )}
               </div>
               {!notification.is_read && <div className="unread-dot"></div>}

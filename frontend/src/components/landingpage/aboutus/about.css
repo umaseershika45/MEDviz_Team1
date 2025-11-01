@@ -1,7 +1,7 @@
 .about-section {
   text-align: center;
   padding: 100px 48px;
-  background: linear-gradient(135deg, #E0E9F8 0%, #ffffff 100%);
+  background: #E0E9F8;
   position: relative;
 }
 
@@ -18,7 +18,7 @@
   display: block;
   width: 80px;
   height: 5px;
-  background: linear-gradient(90deg, #2C5F9F, #0B264C);
+  background: #2C5F9F;
   margin: 24px auto 60px;
   border-radius: 3px;
 }
@@ -50,7 +50,7 @@
   left: 0;
   width: 100%;
   height: 6px;
-  background: linear-gradient(90deg, #2C5F9F, #0B264C);
+  background: #2C5F9F;
   transform: scaleX(0);
   transition: transform 0.4s ease;
 }

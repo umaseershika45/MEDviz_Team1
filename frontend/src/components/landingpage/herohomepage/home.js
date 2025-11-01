@@ -30,7 +30,7 @@ export default function Home() {
           </motion.p>
 
           <div className="hero-buttons">
-            {/* Book Appointment Button */}
+            {/* Explore Services Button */}
             <motion.button
               className="btn-primary"
               initial={{ opacity: 0, y: 20 }}
@@ -40,22 +40,6 @@ export default function Home() {
                 y: { duration: 2, repeat: Infinity, ease: "easeInOut" },
               }}
               whileHover={{ scale: 1.12, backgroundColor: "#0a2a5e", color: "#fff" }}
-              whileTap={{ scale: 0.95 }}
-              onClick={() => navigate('/login')}
-            >
-              Book Appointment
-            </motion.button>
-
-            {/* Explore Services Button */}
-            <motion.button
-              className="btn-secondary"
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: [0, -5, 0] }}
-              transition={{
-                opacity: { duration: 0.6, delay: 0.7 },
-                y: { duration: 2, repeat: Infinity, ease: "easeInOut", delay: 0.2 },
-              }}
-              whileHover={{ scale: 1.12, backgroundColor: "#ff5722", color: "#fff" }}
               whileTap={{ scale: 0.95 }}
               onClick={() => navigate('/login')}
             >

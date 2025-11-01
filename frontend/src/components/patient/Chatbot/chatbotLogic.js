@@ -82,19 +82,19 @@ export const classifySymptoms = (userMessage, conversationHistory = []) => {
       level: 'CRITICAL',
       category: 'Critical Condition',
       color: '#dc3545',
-      emoji: '🔴',
+      emoji: '',
       urgency: 'IMMEDIATE',
       action: 'EMERGENCY',
-      message: "⚠️ This sounds serious and requires immediate medical attention!",
+      message: "This sounds serious and requires immediate medical attention!",
       recommendations: [
-        "🚨 Please call emergency services (911 or local emergency number) immediately",
-        "🏥 If possible, have someone drive you to the nearest emergency room",
-        "💊 Do not wait - seek help right away",
-        "📞 If alone, call emergency services first before doing anything else"
+        "Please call emergency services (911 or local emergency number) immediately",
+        "If possible, have someone drive you to the nearest emergency room",
+        "Do not wait - seek help right away",
+        "If alone, call emergency services first before doing anything else"
       ],
       suggestedActions: [
-        { label: 'Find Nearest Hospital', action: 'FIND_CLINIC', icon: '🏥' },
-        { label: 'Emergency Hotline', action: 'CALL_EMERGENCY', icon: '📞' }
+        { label: 'Find Nearest Hospital', action: 'FIND_CLINIC', icon: '' },
+        { label: 'Emergency Hotline', action: 'CALL_EMERGENCY', icon: '' }
       ]
     };
   }
@@ -107,21 +107,21 @@ export const classifySymptoms = (userMessage, conversationHistory = []) => {
       level: 'MODERATE',
       category: 'Moderate Condition',
       color: '#ffc107',
-      emoji: '🟡',
+      emoji: '',
       urgency: 'SOON',
       action: 'CONSULT_DOCTOR',
       message: "I recommend consulting with a doctor about your symptoms.",
       recommendations: [
-        "👨‍⚕️ Please schedule an appointment with a doctor soon",
-        "📋 Keep track of your symptoms and when they occur",
-        "🌡️ Monitor your temperature if you have fever",
-        "💧 Stay hydrated and get plenty of rest",
-        "📝 Make a list of all symptoms to discuss with your doctor"
+        "Please schedule an appointment with a doctor soon",
+        "Keep track of your symptoms and when they occur",
+        "Monitor your temperature if you have fever",
+        "Stay hydrated and get plenty of rest",
+        "Make a list of all symptoms to discuss with your doctor"
       ],
       suggestedActions: [
-        { label: 'Find a Doctor', action: 'FIND_DOCTOR', icon: '👨‍⚕️' },
-        { label: 'Book Appointment', action: 'BOOK_APPOINTMENT', icon: '📅' },
-        { label: 'Find Nearby Clinic', action: 'FIND_CLINIC', icon: '🏥' }
+        { label: 'Find a Doctor', action: 'FIND_DOCTOR', icon: '' },
+        { label: 'Book Appointment', action: 'BOOK_APPOINTMENT', icon: '' },
+        { label: 'Find Nearby Clinic', action: 'FIND_CLINIC', icon: '' }
       ]
     };
   }
@@ -131,22 +131,22 @@ export const classifySymptoms = (userMessage, conversationHistory = []) => {
     level: 'NEUTRAL',
     category: 'Mild Condition',
     color: '#28a745',
-    emoji: '🟢',
+    emoji: '',
     urgency: 'LOW',
     action: 'SELF_CARE',
     message: "Your symptoms appear to be mild. Here are some self-care tips:",
     recommendations: [
-      "💧 Stay well hydrated - drink plenty of water",
-      "😴 Get adequate rest and sleep",
-      "🍎 Maintain a balanced, nutritious diet",
-      "🌡️ Monitor your symptoms - note if they worsen",
-      "💊 Over-the-counter medication may help (consult pharmacist if unsure)",
-      "⚠️ If symptoms persist for more than 3 days or worsen, consult a doctor"
+      "Stay well hydrated - drink plenty of water",
+      "Get adequate rest and sleep",
+      "Maintain a balanced, nutritious diet",
+      "Monitor your symptoms - note if they worsen",
+      "Over-the-counter medication may help (consult pharmacist if unsure)",
+      "If symptoms persist for more than 3 days or worsen, consult a doctor"
     ],
     suggestedActions: [
-      { label: 'Self-Care Tips', action: 'SELF_CARE_TIPS', icon: '💡' },
-      { label: 'Find a Doctor (if needed)', action: 'FIND_DOCTOR', icon: '👨‍⚕️' },
-      { label: 'Track Symptoms', action: 'TRACK_SYMPTOMS', icon: '📊' }
+      { label: 'Self-Care Tips', action: 'SELF_CARE_TIPS', icon: '' },
+      { label: 'Find a Doctor (if needed)', action: 'FIND_DOCTOR', icon: '' },
+      { label: 'Track Symptoms', action: 'TRACK_SYMPTOMS', icon: '' }
     ]
   };
 };

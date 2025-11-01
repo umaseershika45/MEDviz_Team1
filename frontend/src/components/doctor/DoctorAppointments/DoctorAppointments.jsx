@@ -8,7 +8,6 @@ import {
   FaVideo,
   FaEdit,
   FaBan,
-  FaClipboardList,
   FaPrescription,
   FaNotesMedical,
   FaPlus,
@@ -357,7 +356,15 @@ const DoctorAppointments = () => {
                       </div>
                     )}
                   </div>
-                  <p className="appointment-reason">{appointment.reason}</p>
+
+                  {/* Reason for Appointment Section */}
+                  <div className="reason-section">
+                    <div className="reason-header">
+                      <strong>Reason for Appointment:</strong>
+                    </div>
+                    <p className="reason-text">{appointment.reason}</p>
+                  </div>
+
                   {appointment.notes && appointment.status === 'scheduled' && (
                     <p className="appointment-notes">Notes: {appointment.notes}</p>
                   )}
@@ -410,9 +417,6 @@ const DoctorAppointments = () => {
                           <FaNotesMedical /> View Prescription
                         </button>
                       )}
-                      <button className="action-btn report-btn">
-                        <FaClipboardList /> Status Report
-                      </button>
                     </div>
                   )}
                 </div>
@@ -449,6 +453,15 @@ const DoctorAppointments = () => {
                     <FaVideo /> <a href={appointment.meetingLink} target="_blank" rel="noopener noreferrer">Join Meeting</a>
                   </div>
                 </div>
+
+                {/* Reason for Appointment Section */}
+                <div className="reason-section">
+                  <div className="reason-header">
+                    <strong>Reason for Appointment:</strong>
+                  </div>
+                  <p className="reason-text">{appointment.reason}</p>
+                </div>
+
                 {appointment.notes && (
                   <p className="appointment-notes">Notes: {appointment.notes}</p>
                 )}
@@ -496,6 +509,15 @@ const DoctorAppointments = () => {
                     <FaClock /> {appointment.time}
                   </div>
                 </div>
+
+                {/* Reason for Appointment Section */}
+                <div className="reason-section">
+                  <div className="reason-header">
+                    <strong>Reason for Appointment:</strong>
+                  </div>
+                  <p className="reason-text">{appointment.reason}</p>
+                </div>
+
                 <div className="appointment-actions">
                   {!appointment.hasPrescription ? (
                     <button
@@ -509,9 +531,6 @@ const DoctorAppointments = () => {
                       <FaNotesMedical /> View Prescription
                     </button>
                   )}
-                  <button className="action-btn report-btn">
-                    <FaClipboardList /> Status Report
-                  </button>
                 </div>
               </div>
             ))}
@@ -543,8 +562,19 @@ const DoctorAppointments = () => {
                     <FaClock /> {appointment.time}
                   </div>
                 </div>
+
+                {/* Reason for Appointment Section */}
+                {appointment.reason && (
+                  <div className="reason-section">
+                    <div className="reason-header">
+                      <strong>Reason for Appointment:</strong>
+                    </div>
+                    <p className="reason-text">{appointment.reason}</p>
+                  </div>
+                )}
+
                 {appointment.cancelReason && (
-                  <p className="cancel-reason">Reason: {appointment.cancelReason}</p>
+                  <p className="cancel-reason">Cancellation Reason: {appointment.cancelReason}</p>
                 )}
               </div>
             ))}

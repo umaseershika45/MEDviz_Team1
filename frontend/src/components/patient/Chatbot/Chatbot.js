@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import Header from '../PatientHeader/Header';
+import BackButton from '../../common/BackButton/BackButton';
 import {
   classifySymptoms,
   generateResponse,
@@ -111,11 +112,11 @@ const Chatbot = () => {
           type: 'bot',
           text: "Here are some general wellness tips:",
           tips: [
-            "💧 Drink 8 glasses of water daily",
-            "😴 Get 7-8 hours of sleep",
-            "🏃‍♀️ Exercise for 30 minutes daily",
-            "🍎 Eat a balanced diet",
-            "🧘 Practice stress management"
+            "Drink 8 glasses of water daily",
+            "Get 7-8 hours of sleep",
+            "Exercise for 30 minutes daily",
+            "Eat a balanced diet",
+            "Practice stress management"
           ],
           timestamp: new Date()
         };
@@ -149,6 +150,7 @@ const Chatbot = () => {
     <div className="chatbot-page">
       <Header />
       <div className="chatbot-container">
+        <BackButton />
         <div className="chatbot-header">
           <div className="chatbot-header-content">
             <div className="chatbot-avatar">🤖</div>
@@ -256,10 +258,10 @@ const Chatbot = () => {
 
         <div className="chatbot-input-container">
           <div className="quick-actions">
-            <button onClick={() => handleQuickReply("I have a fever")}>🌡️ Fever</button>
-            <button onClick={() => handleQuickReply("I have a headache")}>🤕 Headache</button>
-            <button onClick={() => handleQuickReply("I have a cough")}>😷 Cough</button>
-            <button onClick={() => handleQuickReply("I feel pain")}>💢 Pain</button>
+            <button onClick={() => handleQuickReply("I have a fever")}>Fever</button>
+            <button onClick={() => handleQuickReply("I have a headache")}>Headache</button>
+            <button onClick={() => handleQuickReply("I have a cough")}>Cough</button>
+            <button onClick={() => handleQuickReply("I feel pain")}>Pain</button>
           </div>
 
           <div className="chatbot-input-wrapper">
@@ -282,7 +284,7 @@ const Chatbot = () => {
           </div>
 
           <p className="chatbot-disclaimer">
-            ⚠️ This is an AI assistant for guidance only. For medical emergencies, call emergency services immediately.
+            This is an AI assistant for guidance only. For medical emergencies, call emergency services immediately.
           </p>
         </div>
       </div>

@@ -2,6 +2,7 @@ import React, { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import API from '../../../api/axiosConfig';
 import Header from '../PatientHeader/Header';
+import BackButton from '../../common/BackButton/BackButton';
 import "./PatientProfile.css";
 
 const PatientProfile = () => {
@@ -228,8 +229,10 @@ const PatientProfile = () => {
   return (
     <div className="profile-container">
       <Header />
+      <div className="profile-content-wrapper">
+        <BackButton />
 
-      {/* Success/Error Messages */}
+        {/* Success/Error Messages */}
       {successMessage && (
         <div className="notification success-notification">
           <span className="notification-icon">✓</span>
@@ -246,7 +249,7 @@ const PatientProfile = () => {
 
       {/* Page Header */}
       <div className="page-header">
-        {/* ✅ Back button that goes to dashboard */}
+        {/* Back button that goes to dashboard */}
         <h2
           className="page-title"
           style={{ cursor: "pointer" }}
@@ -275,10 +278,10 @@ const PatientProfile = () => {
           <div className="card info-card">
             <h3>My Info:</h3>
             <div className="info-boxes">
-              <div className="info-box">🩸 <strong>Blood</strong><br />{profile.blood || 'N/A'}</div>
-              <div className="info-box">📏 <strong>Height</strong><br />{profile.height || 'N/A'}</div>
-              <div className="info-box">⚖️ <strong>Weight</strong><br />{profile.weight || 'N/A'}</div>
-              <div className="info-box">❤️ <strong>Bpm</strong><br />{profile.bpm || 'N/A'}</div>
+              <div className="info-box"><strong>Blood</strong><br />{profile.blood || 'N/A'}</div>
+              <div className="info-box"><strong>Height</strong><br />{profile.height || 'N/A'}</div>
+              <div className="info-box"><strong>Weight</strong><br />{profile.weight || 'N/A'}</div>
+              <div className="info-box"><strong>Bpm</strong><br />{profile.bpm || 'N/A'}</div>
             </div>
           </div>
         </div>
@@ -299,11 +302,11 @@ const PatientProfile = () => {
           </div>
 
           <div className="button-grid">
-            <button>🧑‍⚕️ My Appointments</button>
-            <button>💬 My Consultations</button>
-            <button>📑 My Reports</button>
-            <button>⚙️ Profile settings</button>
-            <button>💊 My Prescriptions</button>
+            <button>My Appointments</button>
+            <button>My Consultations</button>
+            <button>My Reports</button>
+            <button>Profile settings</button>
+            <button>My Prescriptions</button>
           </div>
         </div>
       </div>
@@ -397,6 +400,7 @@ const PatientProfile = () => {
           </div>
         </div>
       )}
+      </div>
     </div>
   );
 };

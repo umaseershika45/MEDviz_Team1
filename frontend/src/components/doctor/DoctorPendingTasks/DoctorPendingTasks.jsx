@@ -278,7 +278,6 @@ const DoctorPendingTasks = () => {
             <option value="urgent">Urgent Only</option>
             <option value="appointment_approval">Appointment Approvals</option>
             <option value="upcoming_appointment">Scheduled Appointments</option>
-            <option value="report_review">Reports</option>
             <option value="prescription_renewal">Prescriptions</option>
             <option value="patient_request">Patient Requests</option>
           </select>
@@ -343,14 +342,6 @@ const DoctorPendingTasks = () => {
                     <FaTimesCircle /> Decline
                   </button>
                 </>
-              )}
-              {task.task_type === 'report_review' && (
-                <button
-                  className="action-btn review"
-                  onClick={() => navigate(`/doctor/reports/${task._id}`)}
-                >
-                  <FaEye /> Review
-                </button>
               )}
               {task.task_type === 'prescription_renewal' && (
                 <>

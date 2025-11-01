@@ -115,157 +115,154 @@ const PatientDashboard = () => {
   return (
     <div className="dashboard-bg">
       <div className="dashboard-container">
-        <div className="dashboard-main">
-          <div className="dashboard-card appointments-card">
-            <h2 className="dashboard-card-title">Upcoming Appointments</h2>
-            <div>
-              {loading ? (
-                <p style={{ textAlign: 'center', color: '#666' }}>Loading...</p>
-              ) : appointments.length === 0 ? (
-                <div style={{ textAlign: 'center', padding: '20px' }}>
-                  <p style={{ color: '#666', marginBottom: '10px' }}>No upcoming appointments</p>
-                  <button
-                    style={{
-                      background: 'linear-gradient(135deg, #2C5F9F 0%, #0B264C 100%)',
-                      color: 'white',
-                      border: 'none',
-                      padding: '10px 20px',
-                      borderRadius: '8px',
-                      cursor: 'pointer',
-                      fontWeight: '600'
-                    }}
-                    onClick={() => navigate('/patient/finddoctors')}
-                  >
-                    Book an Appointment
-                  </button>
-                </div>
-              ) : (
-                appointments.map((apt, index) => (
-                  <div key={apt._id || index} className="appointment-row">
-                    <div className="appointment-avatar"></div>
-                    <div className="appointment-info">
-                      <div className="appointment-details">
-                        <span className="appointment-name">
-                          Dr. {apt.doctor_id?.full_name} {apt.doctor_id?.last_name}
-                        </span>
-                        <span className="appointment-email">
-                          ✉ {apt.doctor_id?.specialization || 'General'}
-                        </span>
-                        <span className="appointment-date">
-                          📅 {formatDate(apt.appointment_date)}
-                        </span>
-                      </div>
-                      <div className="appointment-time">
-                        Time: {apt.appointment_time} | Status: <strong>{apt.status}</strong>
-                      </div>
-                    </div>
-                  </div>
-                ))
-              )}
-            </div>
-          </div>
-
-          <div className="dashboard-right">
-            <div className="dashboard-stats">
-              <div className="stat-card blood">
-                <div className="stat-row">
-                  <div className="blood-dot"></div>
-                  <span className="stat-label">Blood</span>
-                </div>
-                <div className="stat-value">
-                  {patientProfile?.blood_group || 'N/A'}
-                </div>
-              </div>
-              <div className="stat-card">
-                <span className="stat-label">Weight</span>
-                <div className="stat-value">
-                  {patientProfile?.weight || 'N/A'}
-                </div>
-              </div>
-              <div className="stat-card">
-                <span className="stat-label">Height</span>
-                <div className="stat-value">
-                  {patientProfile?.height || 'N/A'}
-                </div>
-              </div>
-              <div className="stat-card">
-                <span className="stat-label">Bpm</span>
-                <div className="stat-value">
-                  {patientProfile?.bpm || 'N/A'}
-                </div>
-              </div>
-            </div>
-
-            <Calendar appointments={appointments} />
+        {/* Greeting Section */}
+        <div className="dashboard-greeting">
+          <h1 className="greeting-text">How are you feeling today??</h1>
+          <div className="profile-avatar-large">
+            <span>{patientProfile?.full_name?.charAt(0) || 'P'}</span>
           </div>
         </div>
 
-        <div className="dashboard-bottom">
-          <div className="dashboard-card doctors-card">
-            <h2 className="dashboard-card-title">Available Doctors</h2>
-            <div className="doctors-list">
-              {loading ? (
-                <p style={{ textAlign: 'center', color: '#666' }}>Loading doctors...</p>
-              ) : doctors.length === 0 ? (
-                <p style={{ textAlign: 'center', color: '#666' }}>No doctors available</p>
-              ) : (
-                doctors.map((doctor, index) => (
-                  <div key={doctor.id || index} className="doctor-card">
-                    {doctor.available && <div className="doctor-available-dot"></div>}
-                    <div className="doctor-row">
-                      <div className="doctor-avatar"></div>
-                      <div>
-                        <div className="doctor-name">{doctor.name}</div>
-                        <div className="doctor-age">
-                          {doctor.specialization || 'General'}
+        {/* Main Content Grid */}
+        <div className="dashboard-grid">
+          {/* Left Column */}
+          <div className="dashboard-left-column">
+            {/* Upcoming Appointments */}
+            <div className="dashboard-card appointments-card-new">
+              <h2 className="dashboard-card-title">Upcoming Appointments</h2>
+              <div className="appointments-list-new">
+                {loading ? (
+                  <p style={{ textAlign: 'center', color: '#666', padding: '20px' }}>Loading...</p>
+                ) : appointments.length === 0 ? (
+                  <div style={{ textAlign: 'center', padding: '20px' }}>
+                    <p style={{ color: '#666', marginBottom: '10px' }}>No upcoming appointments</p>
+                    <button
+                      className="book-appointment-btn-empty"
+                      onClick={() => navigate('/patient/finddoctors')}
+                    >
+                      Book an Appointment
+                    </button>
+                  </div>
+                ) : (
+                  appointments.map((apt, index) => (
+                    <div key={apt._id || index} className="appointment-list-item">
+                      <div className="appointment-avatar-circle">
+                        {apt.doctor_id?.full_name?.charAt(0) || 'D'}
+                      </div>
+                      <div className="appointment-list-details">
+                        <div className="appointment-list-name">
+                          {apt.doctor_id?.full_name} {apt.doctor_id?.last_name}
+                        </div>
+                        <div className="appointment-list-meta">
+                          <span className="meta-item">
+                            👤 {apt.doctor_id?.email || 'hi@gmail.com'}
+                          </span>
+                          <span className="meta-item">
+                            📅 {formatDate(apt.appointment_date)}
+                          </span>
+                          <span className="meta-item">
+                            Hours {apt.appointment_time}
+                          </span>
                         </div>
                       </div>
                     </div>
-                    <div className="doctor-info">
-                      <div className="doctor-email">
-                        <span>✉</span> {doctor.email}
-                      </div>
-                      <div className="doctor-date">
-                        <span>📅</span> {doctor.date || 'Available'}
-                      </div>
-                    </div>
-                    <button
-                      className="doctor-profile-btn"
-                      onClick={() => navigate('/patient/finddoctors')}
-                    >
-                      View Profile
-                    </button>
-                  </div>
-                ))
-              )}
+                  ))
+                )}
+              </div>
             </div>
-            <div className="doctors-view-more">
-              <button
-                className="view-more-btn"
-                onClick={() => navigate('/patient/finddoctors')}
-              >
-                View More
-              </button>
+
+            {/* Available Doctors */}
+            <div className="dashboard-card doctors-card-bottom">
+              <h2 className="dashboard-card-title">Available Doctors</h2>
+              <div className="doctors-grid-horizontal">
+                {loading ? (
+                  <p style={{ textAlign: 'center', color: '#666' }}>Loading doctors...</p>
+                ) : doctors.length === 0 ? (
+                  <p style={{ textAlign: 'center', color: '#666' }}>No doctors available</p>
+                ) : (
+                  doctors.map((doctor, index) => (
+                    <div key={doctor.id || index} className="doctor-card-small">
+                      <div className="doctor-available-indicator"></div>
+                      <div className="doctor-card-small-header">
+                        <div className="doctor-avatar-small">
+                          {doctor.name?.charAt(0) || 'D'}
+                        </div>
+                        <div className="doctor-small-info">
+                          <div className="doctor-small-name">{doctor.name}</div>
+                          <div className="doctor-small-age">Age: 45</div>
+                        </div>
+                      </div>
+                      <div className="doctor-small-contact">
+                        <div className="doctor-small-email">
+                          👤 {doctor.email}
+                        </div>
+                        <div className="doctor-small-date">
+                          📅 2024-08-11
+                        </div>
+                      </div>
+                      <button
+                        className="doctor-view-profile-btn"
+                        onClick={() => navigate('/patient/finddoctors')}
+                      >
+                        View Profile
+                      </button>
+                    </div>
+                  ))
+                )}
+              </div>
+              <div className="view-more-link">
+                <a onClick={() => navigate('/patient/finddoctors')}>View More</a>
+              </div>
             </div>
           </div>
 
-          <div className="dashboard-chat">
-            <div>
-              <p className="chat-text">
-                Hey! There here I am, wanna talk about your condition
-              </p>
-              <div className="chat-avatar-bg">
-                <div className="chat-avatar">
-                  <span className="chat-avatar-icon">👨‍⚕️</span>
+          {/* Right Column */}
+          <div className="dashboard-right-column">
+            {/* Health Stats */}
+            <div className="health-stats-grid">
+              <div className="stat-card-new blood-card">
+                <div className="stat-icon-label">
+                  <div className="blood-indicator-dot"></div>
+                  <span className="stat-label-new">Blood</span>
                 </div>
+                <div className="stat-value-new">{patientProfile?.blood_group || ''}</div>
+              </div>
+              <div className="stat-card-new">
+                <span className="stat-label-new">Weight</span>
+                <div className="stat-value-new">{patientProfile?.weight || ''}</div>
+              </div>
+              <div className="stat-card-new">
+                <span className="stat-label-new">Height</span>
+                <div className="stat-value-new">{patientProfile?.height || ''}</div>
+              </div>
+              <div className="stat-card-new">
+                <span className="stat-label-new">Bpm</span>
+                <div className="stat-value-new">{patientProfile?.bpm || ''}</div>
               </div>
             </div>
-            <button
-              className="chat-btn"
-              onClick={() => navigate('/patient/chatbot')}
-            >
-              CHAT
-            </button>
+
+            {/* Calendar */}
+            <div className="calendar-card-wrapper">
+              <Calendar appointments={appointments} />
+            </div>
+
+            {/* Chat Widget */}
+            <div className="chat-widget-card">
+              <div className="chat-widget-content">
+                <div className="chat-avatar-icon-wrapper">
+                  <div className="chat-avatar-icon">👤</div>
+                </div>
+                <p className="chat-widget-message">
+                  Hey ! There here I am wanna talk about your condition
+                </p>
+              </div>
+              <button
+                className="chat-widget-btn"
+                onClick={() => navigate('/patient/chatbot')}
+              >
+                CHAT
+              </button>
+            </div>
           </div>
         </div>
       </div>

@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import API from '../../../api/axiosConfig';
 import Header from '../PatientHeader/Header';
+import BackButton from '../../common/BackButton/BackButton';
 import './MyAppointments.css';
 
 const MyAppointments = () => {
@@ -153,6 +154,7 @@ const MyAppointments = () => {
     <div className="my-appointments-page">
       <Header />
       <div className="my-appointments-container">
+        <BackButton />
         <div className="page-header">
           <div>
             <h1>My Appointments</h1>
@@ -176,28 +178,28 @@ const MyAppointments = () => {
         {/* Statistics Cards */}
         <div className="appointments-stats">
           <div className="stat-card total">
-            <div className="stat-icon">📋</div>
+            <div className="stat-icon"></div>
             <div className="stat-info">
               <span className="stat-number">{appointments.length}</span>
               <span className="stat-label">Total</span>
             </div>
           </div>
           <div className="stat-card pending-stat">
-            <div className="stat-icon">⏳</div>
+            <div className="stat-icon"></div>
             <div className="stat-info">
               <span className="stat-number">{getStatusCount('pending')}</span>
               <span className="stat-label">Pending</span>
             </div>
           </div>
           <div className="stat-card scheduled-stat">
-            <div className="stat-icon">✅</div>
+            <div className="stat-icon"></div>
             <div className="stat-info">
               <span className="stat-number">{getStatusCount('scheduled')}</span>
               <span className="stat-label">Scheduled</span>
             </div>
           </div>
           <div className="stat-card completed-stat">
-            <div className="stat-icon">✔️</div>
+            <div className="stat-icon"></div>
             <div className="stat-info">
               <span className="stat-number">{getStatusCount('completed')}</span>
               <span className="stat-label">Completed</span>
@@ -248,7 +250,7 @@ const MyAppointments = () => {
             </div>
           ) : filteredAppointments.length === 0 ? (
             <div className="empty-state">
-              <div className="empty-icon">📅</div>
+              <div className="empty-icon"></div>
               <h3>No appointments found</h3>
               <p>
                 {filterStatus === 'all'
@@ -275,7 +277,7 @@ const MyAppointments = () => {
                       <h3>Dr. {appointment.doctor_id?.full_name} {appointment.doctor_id?.last_name}</h3>
                       <p className="specialization">{appointment.doctor_id?.specialization || 'General Medicine'}</p>
                       {appointment.doctor_id?.clinic_name && (
-                        <p className="clinic-name">🏥 {appointment.doctor_id.clinic_name}</p>
+                        <p className="clinic-name">{appointment.doctor_id.clinic_name}</p>
                       )}
                     </div>
                   </div>
@@ -287,26 +289,26 @@ const MyAppointments = () => {
                 <div className="appointment-body">
                   <div className="appointment-info-grid">
                     <div className="info-item">
-                      <span className="info-label">📅 Date</span>
+                      <span className="info-label">Date</span>
                       <span className="info-value">{formatShortDate(appointment.appointment_date)}</span>
                     </div>
                     <div className="info-item">
-                      <span className="info-label">⏰ Time</span>
+                      <span className="info-label">Time</span>
                       <span className="info-value">{appointment.appointment_time}</span>
                     </div>
                     <div className="info-item">
-                      <span className="info-label">🏥 Type</span>
+                      <span className="info-label">Type</span>
                       <span className="info-value">{appointment.service_type}</span>
                     </div>
                     <div className="info-item">
-                      <span className="info-label">📝 Reason</span>
+                      <span className="info-label">Reason</span>
                       <span className="info-value">{appointment.reason || 'General Consultation'}</span>
                     </div>
                   </div>
 
                   {appointment.meeting_link && appointment.status === 'scheduled' && (
                     <div className="meeting-link-section">
-                      <p className="meeting-label">🔗 Meeting Link:</p>
+                      <p className="meeting-label">Meeting Link:</p>
                       <a
                         href={appointment.meeting_link}
                         target="_blank"
@@ -327,7 +329,7 @@ const MyAppointments = () => {
 
                   {appointment.cancellation_reason && appointment.status === 'cancelled' && (
                     <div className="cancellation-section">
-                      <p className="cancellation-label">❌ Cancellation Reason:</p>
+                      <p className="cancellation-label">Cancellation Reason:</p>
                       <p className="cancellation-text">{appointment.cancellation_reason}</p>
                     </div>
                   )}
@@ -447,7 +449,7 @@ const MyAppointments = () => {
                       {selectedPrescription.prescription.follow_up_date && (
                         <div className="followup-section">
                           <h4>Follow-up</h4>
-                          <p className="followup-date">📅 {formatShortDate(selectedPrescription.prescription.follow_up_date)}</p>
+                          <p className="followup-date">{formatShortDate(selectedPrescription.prescription.follow_up_date)}</p>
                         </div>
                       )}
                     </div>
@@ -456,7 +458,7 @@ const MyAppointments = () => {
 
                 {!selectedPrescription.prescription && (
                   <div className="no-prescription">
-                    <div className="no-prescription-icon">📋</div>
+                    <div className="no-prescription-icon"></div>
                     <h3>No Prescription Available</h3>
                     <p>The doctor hasn't added a prescription for this appointment yet.</p>
                   </div>

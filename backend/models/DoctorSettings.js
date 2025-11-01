@@ -12,11 +12,6 @@ const doctorSettingsSchema = new mongoose.Schema({
     type: Boolean,
     default: false
   },
-  password_reset_frequency: {
-    type: String,
-    enum: ['30_days', '60_days', '90_days', 'never'],
-    default: '90_days'
-  },
   session_timeout: {
     type: Number, // in minutes
     default: 30

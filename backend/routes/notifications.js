@@ -2,13 +2,21 @@ const express = require('express');
 const router = express.Router();
 const Notification = require('../models/Notification');
 
-// Get all notifications for a doctor
+// Get all notifications for a doctor (using new receiver-based approach)
 router.get('/doctor/:doctorId', async (req, res) => {
   try {
     const { doctorId } = req.params;
     const { limit = 50 } = req.query;
 
-    const notifications = await Notification.find({ doctor_id: doctorId })
+    // Query using new receiver_id field (for new notifications)
+    // Also include legacy doctor_id field (for backward compatibility)
+    const notifications = await Notification.find({
+      $or: [
+        { receiver_id: doctorId, receiver_type: 'Doctor' },
+        { doctor_id: doctorId, receiver_type: { $exists: false } } // Legacy notifications
+      ]
+    })
+      .populate('sender_id')
       .populate('patient_id', 'full_name last_name')
       .sort({ created_at: -1 })
       .limit(parseInt(limit));
@@ -27,14 +35,16 @@ router.get('/doctor/:doctorId', async (req, res) => {
   }
 });
 
-// Get unread notification count
+// Get unread notification count for doctor
 router.get('/unread/:doctorId', async (req, res) => {
   try {
     const { doctorId } = req.params;
 
     const count = await Notification.countDocuments({
-      doctor_id: doctorId,
-      is_read: false
+      $or: [
+        { receiver_id: doctorId, receiver_type: 'Doctor', is_read: false },
+        { doctor_id: doctorId, receiver_type: { $exists: false }, is_read: false }
+      ]
     });
 
     res.json({
@@ -90,7 +100,12 @@ router.put('/mark-all-read/:doctorId', async (req, res) => {
     const { doctorId } = req.params;
 
     await Notification.updateMany(
-      { doctor_id: doctorId, is_read: false },
+      {
+        $or: [
+          { receiver_id: doctorId, receiver_type: 'Doctor', is_read: false },
+          { doctor_id: doctorId, receiver_type: { $exists: false }, is_read: false }
+        ]
+      },
       { is_read: true }
     );
 
@@ -108,23 +123,41 @@ router.put('/mark-all-read/:doctorId', async (req, res) => {
   }
 });
 
-// Create a notification (for testing or manual creation)
+// Create a notification (using new receiver-based approach)
 router.post('/', async (req, res) => {
   try {
     const {
+      receiver_id,
+      receiver_type,
+      sender_id,
+      sender_type,
+      sender_name,
+      message,
+      title,
+      type,
+      appointment_id,
+      action_link,
+      // Legacy fields for backward compatibility
       doctor_id,
       patient_id,
-      patient_name,
-      message,
-      type
+      patient_name
     } = req.body;
 
     const notification = new Notification({
+      receiver_id: receiver_id || (receiver_type === 'Doctor' ? doctor_id : patient_id),
+      receiver_type,
+      sender_id,
+      sender_type,
+      sender_name,
+      message,
+      title: title || 'Notification',
+      type,
+      appointment_id,
+      action_link,
+      // Legacy fields
       doctor_id,
       patient_id,
-      patient_name,
-      message,
-      type
+      patient_name
     });
 
     await notification.save();
@@ -144,13 +177,21 @@ router.post('/', async (req, res) => {
   }
 });
 
-// Get all notifications for a patient
+// Get all notifications for a patient (using new receiver-based approach)
 router.get('/patient/:patientId', async (req, res) => {
   try {
     const { patientId } = req.params;
     const { limit = 50 } = req.query;
 
-    const notifications = await Notification.find({ patient_id: patientId })
+    // Query using new receiver_id field (for new notifications)
+    // Also include legacy patient_id field (for backward compatibility)
+    const notifications = await Notification.find({
+      $or: [
+        { receiver_id: patientId, receiver_type: 'Patient' },
+        { patient_id: patientId, receiver_type: { $exists: false } } // Legacy notifications
+      ]
+    })
+      .populate('sender_id')
       .populate('doctor_id', 'full_name last_name specialization')
       .sort({ created_at: -1 })
       .limit(parseInt(limit));
@@ -175,8 +216,10 @@ router.get('/patient/unread/:patientId', async (req, res) => {
     const { patientId } = req.params;
 
     const count = await Notification.countDocuments({
-      patient_id: patientId,
-      is_read: false
+      $or: [
+        { receiver_id: patientId, receiver_type: 'Patient', is_read: false },
+        { patient_id: patientId, receiver_type: { $exists: false }, is_read: false }
+      ]
     });
 
     res.json({
@@ -199,7 +242,12 @@ router.put('/patient/:patientId/read-all', async (req, res) => {
     const { patientId } = req.params;
 
     await Notification.updateMany(
-      { patient_id: patientId, is_read: false },
+      {
+        $or: [
+          { receiver_id: patientId, receiver_type: 'Patient', is_read: false },
+          { patient_id: patientId, receiver_type: { $exists: false }, is_read: false }
+        ]
+      },
       { is_read: true }
     );
 

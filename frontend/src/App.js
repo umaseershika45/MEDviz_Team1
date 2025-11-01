@@ -25,10 +25,11 @@ import HealthcareDashboard from "./components/patient/PatientDashboard/PatientDa
 import PatientProfile from "./components/patient/PatientProfile/PatientProfile";
 import Reports from "./components/patient/Reports/Reports";
 import FindDoctors from "./components/pages/FindDoctors";
-import Chatbot from "./components/patient/Chatbot/Chatbot";
+// import Chatbot from "./components/patient/Chatbot/Chatbot";
 import FindDoctorPage from "./components/patient/AppointmentBooking/FindDoctorPage";
 import MyAppointments from "./components/patient/MyAppointments/MyAppointments";
 import Notifications from "./components/patient/Notifications/Notifications";
+import Settings from "./components/patient/Settings/Settings";
 
 // Doctor components
 import DoctorLayout from "./components/layouts/DoctorLayout";
@@ -81,8 +82,7 @@ function App() {
           <Route path="reports" element={<Reports />} />
           <Route path="appointments" element={<MyAppointments />} />
           <Route path="notifications" element={<Notifications />} />
-          <Route path="chatbot" element={<Chatbot />} />
-          <Route path="settings" element={<div>Settings Coming Soon</div>} />
+          <Route path="settings" element={<Settings />} />
           <Route path="finddoctors" element={<FindDoctorPage />} />
         </Route>
 
@@ -114,7 +114,6 @@ function App() {
         <Route path="/profile" element={<PatientProfile />} />
         <Route path="/reports" element={<Reports />} />
         <Route path="/appointments" element={<div>Appointments Coming Soon</div>} />
-        <Route path="/chatbot" element={<Chatbot />} />
         <Route path="/settings" element={<div>Settings Coming Soon</div>} />
         <Route path="/finddoctors" element={<FindDoctorPage />} />
 

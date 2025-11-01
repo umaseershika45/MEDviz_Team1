@@ -1,5 +1,6 @@
 const express = require('express');
 const router = express.Router();
+const mongoose = require('mongoose');
 const Doctor = require('../models/Doctor');
 const Patient = require('../models/Patient');
 const Prescription = require('../models/Prescription');
@@ -570,7 +571,7 @@ router.get('/prescriptions', async (req, res) => {
       .sort({ created_at: -1 });
 
     let filteredPrescriptions = prescriptions.map(prescription => ({
-      id: prescription._id,
+      id: prescription._id.toString(),  // Convert ObjectId to string
       doctorName: prescription.doctor_id ?
         `Dr. ${prescription.doctor_id.full_name} ${prescription.doctor_id.last_name}` :
         'Unknown Doctor',
@@ -601,6 +602,81 @@ router.get('/prescriptions', async (req, res) => {
     res.status(500).json({
       success: false,
       message: 'Error fetching prescriptions',
+      error: error.message
+    });
+  }
+});
+
+// Get single prescription by ID with full details
+router.get('/prescriptions/:id', async (req, res) => {
+  try {
+    const { id } = req.params;
+
+    // Validate MongoDB ObjectId format
+    if (!mongoose.Types.ObjectId.isValid(id)) {
+      console.log('Invalid prescription ID format:', id);
+      return res.status(400).json({
+        success: false,
+        message: 'Invalid prescription ID format'
+      });
+    }
+
+    console.log('Fetching prescription with ID:', id);
+
+    const prescription = await Prescription.findById(id)
+      .populate('patient_id', 'full_name last_name email phone blood_group dob gender')
+      .populate('doctor_id', 'full_name last_name specialization clinic_name clinic_address phone')
+      .populate('appointment_id');
+
+    console.log('Prescription found:', prescription ? 'Yes' : 'No');
+
+    if (!prescription) {
+      return res.status(404).json({
+        success: false,
+        message: 'Prescription not found'
+      });
+    }
+
+    res.json({
+      success: true,
+      prescription: {
+        id: prescription._id,
+        prescriptionId: prescription._id.toString(),
+
+        // Patient Information
+        patientName: prescription.patient_name,
+        patientAge: prescription.patient_age,
+        patientGender: prescription.patient_gender,
+        patientEmail: prescription.patient_id?.email,
+        patientPhone: prescription.patient_id?.phone,
+        patientBloodGroup: prescription.patient_id?.blood_group,
+
+        // Doctor Information
+        doctorName: prescription.doctor_id ?
+          `Dr. ${prescription.doctor_id.full_name} ${prescription.doctor_id.last_name}` :
+          'Unknown Doctor',
+        doctorSpecialization: prescription.doctor_id?.specialization || 'General Physician',
+        doctorClinic: prescription.doctor_id?.clinic_name,
+        doctorClinicAddress: prescription.doctor_id?.clinic_address,
+        doctorPhone: prescription.doctor_id?.phone,
+
+        // Prescription Details
+        diagnosis: prescription.diagnosis,
+        medicines: prescription.medicines,
+        testsRecommended: prescription.tests_recommended,
+        additionalAdvice: prescription.additional_advice,
+
+        // Metadata
+        createdAt: prescription.created_at,
+        date: prescription.created_at,
+        appointmentId: prescription.appointment_id?._id
+      }
+    });
+  } catch (error) {
+    console.error('Error fetching prescription:', error);
+    res.status(500).json({
+      success: false,
+      message: 'Error fetching prescription',
       error: error.message
     });
   }

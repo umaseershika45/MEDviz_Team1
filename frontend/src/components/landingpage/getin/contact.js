@@ -1,8 +1,69 @@
 // contact.js
-import React from 'react';
+import { useState } from 'react';
 import './contact.css';
 
 const Contact = () => {
+  const [formData, setFormData] = useState({ name: '', email: '', message: '' });
+  const [validationErrors, setValidationErrors] = useState({ name: '', email: '' });
+
+  // Validation functions
+  const validateName = (value) => {
+    if (!value) return "";
+    const nameRegex = /^[A-Za-z\s]+$/;
+    if (!nameRegex.test(value)) {
+      return "Only letters and spaces are allowed";
+    }
+    return "";
+  };
+
+  const validateEmail = (value) => {
+    if (!value) return "";
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    if (!emailRegex.test(value)) {
+      return "Enter a valid email address (example@domain.com)";
+    }
+    return "";
+  };
+
+  const handleChange = (e) => {
+    const { name, value } = e.target;
+
+    // For name field - validate letters and spaces only
+    if (name === "name") {
+      setFormData({ ...formData, [name]: value });
+      setValidationErrors({ ...validationErrors, [name]: validateName(value) });
+      return;
+    }
+
+    // For email - validate email format
+    if (name === "email") {
+      setFormData({ ...formData, [name]: value });
+      setValidationErrors({ ...validationErrors, [name]: validateEmail(value) });
+      return;
+    }
+
+    // For message field - no validation
+    setFormData({ ...formData, [name]: value });
+  };
+
+  const handleSubmit = (e) => {
+    e.preventDefault();
+
+    // Check for validation errors before submitting
+    if (validationErrors.name || validationErrors.email) {
+      alert("Please fix the validation errors before submitting.");
+      return;
+    }
+
+    // Submit logic here
+    console.log("Form submitted:", formData);
+    alert("Message sent successfully!");
+
+    // Reset form
+    setFormData({ name: '', email: '', message: '' });
+    setValidationErrors({ name: '', email: '' });
+  };
+
   return (
     <section className="contact-section" id="contact">
       <h2 className="contact-heading">Get in touch</h2>
@@ -15,10 +76,38 @@ const Contact = () => {
         </div>
         <div className="contact-right">
           <h3>Ask us!</h3>
-          <form className="contact-form">
-            <input type="text" placeholder="Your name" required />
-            <input type="email" placeholder="Your email" required />
-            <textarea placeholder="Type your message" required></textarea>
+          <form className="contact-form" onSubmit={handleSubmit}>
+            <div className="form-field">
+              <input
+                type="text"
+                name="name"
+                value={formData.name}
+                placeholder="Your name"
+                onChange={handleChange}
+                required
+              />
+              {validationErrors.name && <span className="validation-error">{validationErrors.name}</span>}
+            </div>
+            <div className="form-field">
+              <input
+                type="email"
+                name="email"
+                value={formData.email}
+                placeholder="Your email"
+                onChange={handleChange}
+                required
+              />
+              {validationErrors.email && <span className="validation-error">{validationErrors.email}</span>}
+            </div>
+            <div className="form-field">
+              <textarea
+                name="message"
+                value={formData.message}
+                placeholder="Type your message"
+                onChange={handleChange}
+                required
+              ></textarea>
+            </div>
             <button type="submit">Send Message</button>
           </form>
         </div>
